@@ -264,8 +264,7 @@ class HomeUiTest : LauncherUiTestBase() {
     }
 
     @Test
-    fun AC_65_3_barHasNoSettingsButtonAndShowsOneDotPerSpace() {
-        rule.onNodeWithTag("home_settings").assertDoesNotExist()
+    fun AC_65_3_barShowsOneDotPerSpace() {
         rule.onNodeWithTag("home_edit").assertIsDisplayed()
         rule.onAllNodesWithTag("home_space_dot", useUnmergedTree = true).assertCountEquals(2)
     }
@@ -503,6 +502,38 @@ class HomeUiTest : LauncherUiTestBase() {
     }
 
     @Test
+    fun AC_77_3_theSettingsButtonSitsNextToTheEditButtonAndHidesInEditMode() {
+        val settings = rule.onNodeWithTag("home_settings").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val edit = rule.onNodeWithTag("home_edit").fetchSemanticsNode().boundsInRoot
+        assertThat(settings.right).isAtMost(edit.left + 1f)
+        assertThat(settings.center.y).isWithin(2f).of(edit.center.y)
+        rule.onNodeWithTag("home_edit").performClick()
+        rule.onNodeWithTag("home_settings").assertDoesNotExist()
+        rule.onNodeWithTag("home_edit").performClick()
+        rule.onNodeWithTag("home_settings").performClick()
+        rule.waitUntil(5_000) { rule.activity.launcher.navigator.settings.top == SettingsRoute.Root }
+    }
+
+    @Test
+    fun AC_77_1_theListStaysInPlaceWhenEditModeTurnsOnAndWhileAWidgetIsDragged() {
+        val normal = rule.onNodeWithTag("row_0").fetchSemanticsNode().boundsInRoot.top
+        rule.onNodeWithTag("home_edit").performClick()
+        rule.waitForIdle()
+        assertThat(rule.onNodeWithTag("row_0").fetchSemanticsNode().boundsInRoot.top).isWithin(1f).of(normal)
+        rule.onNodeWithTag("widget_spare_rows").assertDoesNotExist()
+        val clock = rule.onNodeWithTag("widget_${HostedWidget.CLOCK_ID}")
+        clock.performTouchInput {
+            down(Offset(width * 0.2f, height * 0.8f))
+            moveBy(Offset(0f, viewConfiguration.touchSlop + 2f))
+            moveBy(Offset(0f, height.toFloat()))
+        }
+        rule.onNodeWithTag("widget_spare_rows").assertExists()
+        assertThat(rule.onNodeWithTag("row_0").fetchSemanticsNode().boundsInRoot.top).isWithin(1f).of(normal)
+        clock.performTouchInput { cancel() }
+        rule.onNodeWithTag("widget_spare_rows").assertDoesNotExist()
+    }
+
+    @Test
     fun addRowUnderTheListShowsOnlyInEditModeAndOpensTheAppPicker() {
         rule.onNodeWithTag("home_add").assertDoesNotExist()
         rule.onNodeWithTag("home_edit").performClick()
@@ -513,8 +544,9 @@ class HomeUiTest : LauncherUiTestBase() {
         assertThat(add.width).isWithin(1f).of(lastRow.width)
         val folder = rule.onNodeWithTag("home_add_folder").fetchSemanticsNode().boundsInRoot
         val app = rule.onNodeWithTag("home_add_app").fetchSemanticsNode().boundsInRoot
-        assertThat(app.right).isAtMost(folder.left + 1f)
+        assertThat(folder.right).isAtMost(app.left + 1f)
         assertThat(folder.center.y).isWithin(1f).of(app.center.y)
+        with(rule.density) { assertThat(add.right - app.right).isWithin(1f).of(12.dp.toPx()) }
         rule.onNodeWithTag(
             "home_add_folder",
         ).assertContentDescriptionEquals(rule.activity.getString(HomeR.string.home_add_folder))

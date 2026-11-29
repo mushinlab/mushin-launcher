@@ -209,11 +209,12 @@ class BackgroundUiTest : LauncherUiTestBase() {
     }
 
     @Test
-    fun AC_72_1_aNewBackgroundFadesInOverTwoSeconds() {
+    fun AC_72_1_aNewBackgroundFadesInGentlyOverTwoSeconds() {
         fun centre(): Int {
             val image = rule.onNodeWithTag("home").captureToImage().asAndroidBitmap()
             return image.getPixel(image.width / 2, image.height * 4 / 5)
         }
+        rule.waitUntil(5_000) { rule.activity.launcher.background.value == null }
         rule.mainClock.autoAdvance = false
         try {
             seedRedBackground()
@@ -225,9 +226,12 @@ class BackgroundUiTest : LauncherUiTestBase() {
             }
             repeat(2) { rule.mainClock.advanceTimeByFrame() }
             val early = centre()
+            rule.mainClock.advanceTimeBy(QUARTER_FADE_MS)
+            val quarter = centre()
             rule.mainClock.advanceTimeBy(FADE_DONE_MS)
             val settled = centre()
             assertThat(Color.red(early)).isLessThan(HALF)
+            assertThat(Color.red(quarter)).isLessThan(GENTLE)
             assertThat(Color.red(settled)).isGreaterThan(255 - TOLERANCE)
             assertThat(Color.green(settled)).isLessThan(TOLERANCE)
         } finally {
@@ -310,6 +314,8 @@ class BackgroundUiTest : LauncherUiTestBase() {
         const val WAIT_FRAMES = 300
         const val FRAME_MS = 16L
         const val FADE_DONE_MS = 2_200L
+        const val QUARTER_FADE_MS = 500L
+        const val GENTLE = 90
         const val HALF = 128
         const val SAMPLE_STEP = 24
         const val MID_FRAMES = 12

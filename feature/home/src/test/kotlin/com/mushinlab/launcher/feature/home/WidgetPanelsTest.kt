@@ -8,13 +8,13 @@ import org.junit.Test
 
 class WidgetPanelsTest {
     @Test
-    fun AC_51_2_emptyFineRowsCollapseOutsideEditing() {
-        val lower = HomeWidgetPanel(persistentListOf(HomeWidgetTile(5, "w", WidgetCell(4, 4, 4, 4))))
-        assertThat(lower.visibleRows(editing = false)).containsExactly(4, 5, 6, 7).inOrder()
-        assertThat(lower.visibleRows(editing = true)).containsExactly(0, 1, 2, 3, 4, 5, 6, 7).inOrder()
-        assertThat(HomeWidgetPanel(persistentListOf()).visibleRows(editing = false)).isEmpty()
-        assertThat(lower.freeCells).hasSize(48)
-        assertThat(lower.freeCells.first()).isEqualTo(WidgetCell(0, 0))
+    fun AC_77_1_thePanelShowsTheSameRowsInEveryModeFromTheTopToTheLastTakenRow() {
+        val lower = HomeWidgetPanel(persistentListOf(HomeWidgetTile(5, "w", WidgetCell(4, 4, 4, 2))))
+        assertThat(lower.visibleRows).containsExactly(0, 1, 2, 3, 4, 5).inOrder()
+        assertThat(HomeWidgetPanel(persistentListOf()).visibleRows).isEmpty()
+        val full = HomeWidgetPanel(persistentListOf(HomeWidgetTile(5, "w", WidgetCell(4, 4, 4, 4))))
+        assertThat(full.freeCells).hasSize(48)
+        assertThat(full.freeCells.first()).isEqualTo(WidgetCell(0, 0))
     }
 
     @Test

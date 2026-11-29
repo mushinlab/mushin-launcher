@@ -28,9 +28,6 @@ internal fun StrokeRows(s: LauncherSettings, preferences: PreferenceActions) {
         format = { "${it.roundToInt()} dp" },
     ) { v -> preferences.updateSettings { it.copy(strokeWidth = v.roundToInt()) } }
     StrokeColorDropdown(s.strokeColor) { color -> preferences.updateSettings { it.copy(strokeColor = color) } }
-    ToggleRow(stringResource(R.string.style_stroke_dots), s.strokeDots, tag = "stroke_dots") { on ->
-        preferences.updateSettings { it.copy(strokeDots = on) }
-    }
 }
 
 @Composable

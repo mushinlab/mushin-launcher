@@ -1,8 +1,11 @@
 package com.mushinlab.launcher
 
+import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -12,6 +15,7 @@ import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.mushinlab.launcher.feature.search.KeyboardDimens
@@ -74,8 +78,8 @@ class KeyboardUiTest : LauncherUiTestBase() {
         val navBar = ViewCompat.getRootWindowInsets(rule.activity.window.decorView)
             ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
         with(rule.density) {
-            assertThat(space.height + KeyboardDimens.gap.toPx())
-                .isWithin(2f).of((q.height + KeyboardDimens.gap.toPx()) * 2 / 3)
+            assertThat(space.height + KeyboardDimens.rowGap.toPx())
+                .isWithin(2f).of((q.height + KeyboardDimens.rowGap.toPx()) * 2 / 3)
             assertThat(search.bottom - navBar - keyboard.bottom)
                 .isWithin(2f).of((SearchDimens.paneGap + SearchDimens.panePadding).toPx())
         }
@@ -253,5 +257,42 @@ class KeyboardUiTest : LauncherUiTestBase() {
         val pane = rule.onNodeWithTag("input_pane").fetchSemanticsNode().boundsInRoot
         val q = rule.onNodeWithTag("key_q").fetchSemanticsNode().boundsInRoot
         assertThat(icon.top - pane.top).isWithin(2f).of(q.top - icon.bottom)
+    }
+
+    @Test
+    fun AC_75_3_aDrawingIsGoneAfterSearchIsClosedAndOpenedAgain() {
+        fun keyboard() = rule.onNodeWithTag("keyboard").captureToImage().asAndroidBitmap()
+        fun differs(a: Bitmap, b: Bitmap): Int {
+            var count = 0
+            for (x in 0 until minOf(a.width, b.width) step 2) {
+                for (y in 0 until minOf(a.height, b.height) step 2) if (a.getPixel(x, y) != b.getPixel(x, y)) count++
+            }
+            return count
+        }
+        openSearch()
+        rule.waitForIdle()
+        val clean = keyboard()
+        drawOnKeyboard("qpzm")
+        rule.waitForIdle()
+        assertThat(differs(clean, keyboard())).isGreaterThan(TRAIL_PIXELS)
+        Espresso.pressBack()
+        rule.onNodeWithTag("search").assertDoesNotExist()
+        openSearch()
+        rule.waitForIdle()
+        assertThat(differs(clean, keyboard())).isLessThan(TRAIL_PIXELS)
+    }
+
+    @Test
+    fun AC_75_4_theResizeMarkKeepsAirInsideItsKey() {
+        openSearch()
+        val key = rule.onNodeWithTag("key_RESIZE").fetchSemanticsNode().boundsInRoot
+        val mark = rule.onNodeWithTag("resize_mark", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val air = with(rule.density) { MARK_AIR.toPx() }
+        assertThat(mark.top - key.top).isAtLeast(air)
+        assertThat(key.bottom - mark.bottom).isAtLeast(air)
+    }
+    private companion object {
+        const val TRAIL_PIXELS = 20
+        val MARK_AIR = 4.dp
     }
 }

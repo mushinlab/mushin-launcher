@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.14.3 — 2026-11-29
+
+### Changed
+- Keyboard keys are sized like a familiar phone keyboard: shorter keys with clear gaps between rows, and a bit more room between the search line and the keys. The delete button no longer touches the line under the query, and the resize icon sits in its key with room around it.
+- Search results fade out softly at the edge next to the keyboard instead of being cut off.
+- Settings are back on the home screen: a settings button sits next to the edit button.
+- The add buttons under the list sit on the right.
+- Keyboard layouts are chosen in a multi-select menu.
+- Hidden and renamed apps are editable lists: hide, show again, rename, change or restore the name.
+
+### Removed
+- The "Dots on the line" option; the gesture line is always solid.
+
+### Fixed
+- The background of a space now really fades in over two seconds: the curve no longer shows most of the image in the first fraction of a second, and returning to the first space also fades.
+- A drawing on the search keyboard no longer stays visible after closing and reopening search.
+- The app list no longer jumps up and down when edit mode turns on or off; free widget rows appear only while a widget is dragged.
+
 ## 0.14.2 — 2026-11-28
 
 ### Changed

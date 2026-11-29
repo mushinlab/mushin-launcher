@@ -73,13 +73,13 @@ internal fun KeyboardSettingsScreen(
     val s = state.settings
     val preferences = actions.preferences
     SettingsPage(stringResource(R.string.settings_keyboard), back) {
-        SectionHeader(stringResource(R.string.keyboard_layouts))
-        KeyboardLayouts.all.forEach { layout ->
-            LayoutRow(layout.id, layout.nativeName, s.keyboardLayouts) {
-                preferences.updateSettings {
-                    if (layout.id in it.keyboardLayouts) it.withoutLayout(layout.id) else it.withLayout(layout.id)
-                }
-            }
+        MultiDropdownRow(
+            stringResource(R.string.keyboard_layouts),
+            KeyboardLayouts.all.map { it.id to it.nativeName },
+            s.keyboardLayouts,
+            "layouts",
+        ) { id ->
+            preferences.updateSettings { if (id in it.keyboardLayouts) it.withoutLayout(id) else it.withLayout(id) }
         }
         SectionHeader(stringResource(R.string.keyboard_feel))
         ToggleRow(stringResource(R.string.keyboard_haptics), s.keyboardHaptics, tag = "kb_haptics") { v ->
@@ -149,31 +149,6 @@ private fun ButtonRow(title: String, tag: String, onClick: () -> Unit) {
 }
 
 @Composable
-internal fun AppsSettingsScreen(state: SettingsUiState, actions: SettingsActions, back: () -> Unit) {
-    val hidden = state.apps.filter { it.hidden }
-    SettingsPage(stringResource(R.string.settings_apps), back) {
-        SectionHeader(stringResource(R.string.apps_hidden))
-        if (hidden.isEmpty()) NoteText(stringResource(R.string.apps_none_hidden))
-        hidden.forEach { app ->
-            NavRow(app.label, value = stringResource(R.string.apps_show), tag = "unhide_${app.label}") {
-                actions.apps.setHidden(app.key, false)
-            }
-        }
-        SectionHeader(stringResource(R.string.apps_renamed))
-        if (state.renamed.isEmpty()) NoteText(stringResource(R.string.apps_none_renamed))
-        state.renamed.forEach { app ->
-            NavRow(
-                "${app.custom} ← ${app.original}",
-                value = stringResource(R.string.settings_reset),
-                tag = "unrename_${app.custom}",
-            ) {
-                actions.apps.rename(app.key, null)
-            }
-        }
-    }
-}
-
-@Composable
 internal fun SystemScreen(state: SettingsUiState, actions: SettingsActions, back: () -> Unit) {
     var confirming by remember { mutableStateOf(false) }
     SettingsPage(stringResource(R.string.settings_system), back) {
@@ -209,29 +184,5 @@ internal fun SystemScreen(state: SettingsUiState, actions: SettingsActions, back
             },
             onDismiss = { confirming = false },
         )
-    }
-}
-
-@Composable
-private fun LayoutRow(id: String, name: String, chosen: List<String>, onToggle: () -> Unit) {
-    val colors = LocalMushinColors.current
-    val order = chosen.indexOf(id)
-    val enabled = order < 0 || chosen.size > 1
-    Row(
-        Modifier
-            .settingsCard()
-            .heightIn(min = 48.dp)
-            .pressable(enabled = enabled, role = Role.Checkbox, onClick = onToggle)
-            .semantics { selected = order >= 0 }
-            .testTag("layouts_$id")
-            .padding(horizontal = CARD_PADDING),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SingleLineText(
-            name,
-            MushinType.style(17.sp, if (order >= 0) colors.textPrimary else colors.textSecondary),
-            Modifier.weight(1f),
-        )
-        if (order >= 0) BasicText("${order + 1}", style = MushinType.style(14.sp, colors.accent))
     }
 }

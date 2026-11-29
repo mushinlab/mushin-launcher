@@ -9,11 +9,11 @@ import com.mushinlab.launcher.core.model.StrokeColor
 import com.mushinlab.launcher.core.model.StrokeWidth
 
 /**
- * Appearance of the gesture trail: [width], [color] choice and whether vertices are drawn as [dots].
- * [color] resolves the choice against the current palette.
+ * Appearance of the gesture trail: [width] and [color] choice; [color] resolves the choice against the current
+ * palette.
  */
 @Immutable
-data class MushinStroke(val width: Dp, val color: StrokeColor, val dots: Boolean = true) {
+data class MushinStroke(val width: Dp, val color: StrokeColor) {
     fun color(colors: MushinColors): Color = when (color) {
         StrokeColor.ACCENT -> colors.accent
         StrokeColor.TEXT -> colors.textPrimary

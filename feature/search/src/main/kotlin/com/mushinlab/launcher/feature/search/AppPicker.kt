@@ -290,6 +290,7 @@ private fun PickerInput(
                 }
                 if (query.text.isNotEmpty()) DeleteButton(drawn = false, chrome.haptics, keys)
             }
+            Spacer(Modifier.height(SearchDimens.keyboardGap))
             Keyboard(
                 remember(chrome.layout) { chrome.layout.withoutResize() },
                 chrome.nextLayoutLabel,

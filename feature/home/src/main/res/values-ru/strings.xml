@@ -6,6 +6,7 @@
     <string name="popup_uninstall">Удалить</string>
     <string name="popup_remove_from_space">Убрать из спейса</string>
     <string name="home_suggestion">Подсказка: приложение, которое вы открываете чаще</string>
+    <string name="home_settings">Настройки</string>
     <string name="home_edit">Изменить главный экран</string>
     <string name="home_edit_done">Готово</string>
     <string name="home_edit_clock">Настроить часы</string>

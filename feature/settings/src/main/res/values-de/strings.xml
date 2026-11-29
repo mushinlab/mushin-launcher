@@ -129,8 +129,12 @@
     <string name="apps_hidden">Ausgeblendet</string>
     <string name="apps_renamed">Umbenannt</string>
     <string name="apps_show">Einblenden</string>
-    <string name="apps_none_hidden">Keine ausgeblendeten Apps</string>
-    <string name="apps_none_renamed">Keine umbenannten Apps</string>
+    <string name="apps_hide_add">+ App ausblenden</string>
+    <string name="apps_rename_add">+ App umbenennen</string>
+    <string name="apps_hide_title">App ausblenden</string>
+    <string name="apps_rename_title">App umbenennen</string>
+    <string name="apps_name_title">App-Name</string>
+    <string name="apps_reset_name">Ursprünglichen Namen wiederherstellen</string>
 
     <string name="system_default">Standard-Launcher</string>
     <string name="system_default_yes">Ja</string>
@@ -210,7 +214,6 @@
     <string name="background_blur">Unschärfe</string>
     <string name="background_row_alpha">Zeilenhintergrund</string>
     <string name="background_mock_app">App %1$d</string>
-    <string name="style_stroke_dots">Punkte auf der Linie</string>
     <string name="memory_sheet_draft">Das ist der Durchschnitt deiner letzten Versuche. Füge ihn hinzu oder zeichne neu.</string>
     <string name="settings_tips">Tipps</string>
     <string name="tip_space_title">Richte deinen ersten Bereich ein</string>

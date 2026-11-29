@@ -35,9 +35,10 @@ interface KeyboardActions {
 }
 
 object KeyboardDimens {
-    val rowHeight = 66.dp
+    val rowHeight = 58.dp
     val verticalPadding = 4.dp
     val gap = 4.dp
+    val rowGap = 12.dp
     val radius = 6.dp
     val digitSwipe = 24.dp
     val clearSwipe = 48.dp
@@ -45,7 +46,7 @@ object KeyboardDimens {
     val bubbleHeight = 56.dp
     val glideStart = 20.dp
     val crossSize = 26.sp
-    val resizeMark = 22.dp
+    val resizeMark = 16.dp
     const val DWELL_MS = 1000L
     const val VERTICAL_RATIO = 0.5f
 }
@@ -59,6 +60,7 @@ object KeyboardGeometry {
         rowHeight: Float,
         topPadding: Float,
         gap: Float,
+        rowGap: Float = gap,
     ): List<KeyGeometry> {
         val keys = ArrayList<KeyGeometry>()
         var top = topPadding
@@ -71,7 +73,11 @@ object KeyboardGeometry {
             row.forEach { spec ->
                 val w = usable * spec.weight / totalWeight
                 if (!spec.isGap) {
-                    keys += KeyGeometry(spec, Rect(x + gap / 2, top + gap / 2, x + w - gap / 2, top + height - gap / 2))
+                    keys +=
+                        KeyGeometry(
+                            spec,
+                            Rect(x + gap / 2, top + rowGap / 2, x + w - gap / 2, top + height - rowGap / 2),
+                        )
                 }
                 x += w
             }

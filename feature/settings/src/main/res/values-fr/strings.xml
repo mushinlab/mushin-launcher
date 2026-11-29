@@ -129,8 +129,12 @@
     <string name="apps_hidden">Masquées</string>
     <string name="apps_renamed">Renommées</string>
     <string name="apps_show">Afficher</string>
-    <string name="apps_none_hidden">Aucune appli masquée</string>
-    <string name="apps_none_renamed">Aucune appli renommée</string>
+    <string name="apps_hide_add">+ Masquer une app</string>
+    <string name="apps_rename_add">+ Renommer une app</string>
+    <string name="apps_hide_title">Masquer une app</string>
+    <string name="apps_rename_title">Renommer une app</string>
+    <string name="apps_name_title">Nom de l\'app</string>
+    <string name="apps_reset_name">Rétablir le nom d\'origine</string>
 
     <string name="system_default">Launcher par défaut</string>
     <string name="system_default_yes">Oui</string>
@@ -211,7 +215,6 @@
     <string name="background_blur">Flou</string>
     <string name="background_row_alpha">Fond des lignes</string>
     <string name="background_mock_app">Appli %1$d</string>
-    <string name="style_stroke_dots">Points sur la ligne</string>
     <string name="memory_sheet_draft">Voici la moyenne de vos derniers essais. Ajoutez-la ou redessinez.</string>
     <string name="settings_tips">Astuces</string>
     <string name="tip_space_title">Configurez votre premier espace</string>

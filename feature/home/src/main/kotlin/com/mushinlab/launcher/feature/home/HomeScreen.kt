@@ -129,6 +129,8 @@ interface HomeControlActions {
 
     fun onOpenSpaces(anchor: Offset)
 
+    fun onOpenSettings()
+
     fun onSuggestion(anchor: Offset)
 
     fun onListOffset(dp: Int)

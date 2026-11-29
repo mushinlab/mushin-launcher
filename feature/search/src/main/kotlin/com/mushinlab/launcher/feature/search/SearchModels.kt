@@ -41,7 +41,8 @@ interface SearchActions : KeyboardActions, SearchMenuActions, SearchOptionsActio
 
 object SearchDimens {
     val resultHeight: Dp = 56.dp
-    val queryHeight: Dp = 36.dp
+    val queryHeight: Dp = 44.dp
+    val keyboardGap: Dp = 8.dp
     val queryTextSize: TextUnit = 18.sp
     val padding: Dp = 16.dp
     val resultIcon: Dp = 24.dp
@@ -49,7 +50,7 @@ object SearchDimens {
     val deleteWidth: Dp = 48.dp
     val deleteHeight: Dp = 32.dp
     val deleteTouchWidth: Dp = 56.dp
-    val paneTop: Dp = KeyboardDimens.verticalPadding + KeyboardDimens.gap / 2
+    val paneTop: Dp = KeyboardDimens.verticalPadding + KeyboardDimens.rowGap / 2 + keyboardGap
     val anchorLength: Dp = 48.dp
     val anchorThickness: Dp = 6.dp
     val anchorInset: Dp = 10.dp

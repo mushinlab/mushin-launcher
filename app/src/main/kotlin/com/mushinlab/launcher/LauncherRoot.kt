@@ -63,8 +63,8 @@ fun LauncherRoot(vm: LauncherViewModel, iconProvider: LauncherIconProvider) {
     BackHandler(enabled = true) { vm.navigator.handleBack() }
     val icons = remember(iconProvider, colored) { iconProvider.withColors(colored) }
     val font = remember(settings.font, settings.fontWeight) { MushinFont.of(settings.font, settings.fontWeight) }
-    val stroke = remember(settings.strokeWidth, settings.strokeColor, settings.strokeDots) {
-        MushinStroke(settings.strokeWidth.dp, settings.strokeColor, settings.strokeDots)
+    val stroke = remember(settings.strokeWidth, settings.strokeColor) {
+        MushinStroke(settings.strokeWidth.dp, settings.strokeColor)
     }
     MushinTheme(palette, font, stroke) {
         CompositionLocalProvider(
@@ -245,6 +245,8 @@ private fun homeActions(vm: LauncherViewModel, density: Density, pager: SpacePag
     override fun onOpenSpaces(anchor: Offset) {
         navigator.overlay = Overlay.Popup(null)
     }
+
+    override fun onOpenSettings() = navigator.openSettings()
 
     override fun onSwipe(direction: SwipeDirection, fromShadeZone: Boolean) =
         vm.homeInput.onSwipe(direction, fromShadeZone)

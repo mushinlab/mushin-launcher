@@ -10,6 +10,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
@@ -23,6 +25,7 @@ import com.mushinlab.launcher.core.model.SpaceType
 import com.mushinlab.launcher.core.model.StrokeColor
 import com.mushinlab.launcher.feature.settings.R as SettingsR
 import com.mushinlab.launcher.feature.settings.SettingsRoute
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -129,7 +132,7 @@ class SettingsUiTest : LauncherUiTestBase() {
         rule.runOnIdle { rule.activity.launcher.navigator.settings.open() }
         rule.onNodeWithTag("nav_gestures").performClick()
         rule.onNodeWithTag("stroke_width").performScrollTo().assertIsDisplayed()
-        rule.onNodeWithTag("stroke_dots").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag("stroke_dots").assertDoesNotExist()
     }
 
     @Test
@@ -213,10 +216,34 @@ class SettingsUiTest : LauncherUiTestBase() {
     }
 
     @Test
-    fun gesturesTurnOffDotsOnTheLine() {
-        rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.Gestures) }
-        rule.onNodeWithTag("stroke_dots").performScrollTo().performClick()
-        rule.waitUntil(5_000) { !container.settings.settings.value.strokeDots }
-        runBlocking { container.settings.update { it.copy(strokeDots = true) } }
+    fun AC_77_5_hiddenAndRenamedAppsAreEditableLists() {
+        val app = runBlocking { container.catalog.apps.first() }.first()
+        try {
+            rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.Apps) }
+            rule.onNodeWithTag("apps_hide_add").performClick()
+            rule.onNodeWithTag("picker_filter").performTextInput(app.label)
+            rule.onNodeWithTag("pick_${app.label}").performClick()
+            rule.waitUntil(5_000) { container.overrides.overrides.value[app.key]?.hidden == true }
+            rule.onNodeWithTag("unhide_${app.label}").performScrollTo().performClick()
+            rule.waitUntil(5_000) { container.overrides.overrides.value[app.key]?.hidden != true }
+
+            rule.onNodeWithTag("apps_rename_add").performScrollTo().performClick()
+            rule.onNodeWithTag("picker_filter").performTextInput(app.label)
+            rule.onNodeWithTag("pick_${app.label}").performClick()
+            rule.onNodeWithTag("text_input").performTextReplacement("Renamed one")
+            rule.onNodeWithTag("dialog_button_1").performClick()
+            rule.waitUntil(5_000) { container.overrides.overrides.value[app.key]?.customLabel == "Renamed one" }
+            rule.onNodeWithTag("renamed_Renamed one").performScrollTo().performClick()
+            rule.onNodeWithTag("text_input").performTextReplacement("Renamed two")
+            rule.onNodeWithTag("dialog_button_1").performClick()
+            rule.waitUntil(5_000) { container.overrides.overrides.value[app.key]?.customLabel == "Renamed two" }
+            rule.onNodeWithTag("unrename_Renamed two", useUnmergedTree = true).performClick()
+            rule.waitUntil(5_000) { container.overrides.overrides.value[app.key]?.customLabel == null }
+        } finally {
+            runBlocking {
+                container.overrides.setHidden(app.key, false)
+                container.overrides.rename(app.key, null)
+            }
+        }
     }
 }

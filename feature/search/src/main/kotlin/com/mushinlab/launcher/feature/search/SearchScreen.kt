@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -231,15 +232,18 @@ private fun InputPane(
                 val glide = remember(chrome.gestureShiftPenalty, chrome.gestureSuggestMargin, controller) {
                     Glide(chrome.gestureShiftPenalty, chrome.gestureSuggestMargin, controller.gestures::decode)
                 }
-                Keyboard(
-                    chrome.layout,
-                    chrome.nextLayoutLabel,
-                    chrome.haptics,
-                    actions,
-                    glide,
-                    clearTrail = controller.query.isEmpty() && !controller.suggesting,
-                    excludeSystemGestures = active,
-                )
+                Spacer(Modifier.height(SearchDimens.keyboardGap))
+                key(controller.session) {
+                    Keyboard(
+                        chrome.layout,
+                        chrome.nextLayoutLabel,
+                        chrome.haptics,
+                        actions,
+                        glide,
+                        clearTrail = controller.query.isEmpty() && !controller.suggesting,
+                        excludeSystemGestures = active,
+                    )
+                }
             }
         }
         if (typing && controller.panels.resizing && total > 0f) {

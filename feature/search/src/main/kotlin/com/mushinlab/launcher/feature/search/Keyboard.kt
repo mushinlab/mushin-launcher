@@ -71,8 +71,9 @@ fun Keyboard(
     val rowHeightPx = with(density) { KeyboardDimens.rowHeight.toPx() }
     val paddingPx = with(density) { KeyboardDimens.verticalPadding.toPx() }
     val gapPx = with(density) { KeyboardDimens.gap.toPx() }
+    val rowGapPx = with(density) { KeyboardDimens.rowGap.toPx() }
     val keys = remember(layout, size) {
-        KeyboardGeometry.compute(layout, size.width.toFloat(), rowHeightPx, paddingPx, gapPx)
+        KeyboardGeometry.compute(layout, size.width.toFloat(), rowHeightPx, paddingPx, gapPx, rowGapPx)
     }
     val decoder = remember(layout, size, glide.shiftPenalty, glide.suggestMargin) {
         GestureDecoder(
@@ -126,7 +127,7 @@ private fun GlideTrail(state: KeyboardState, modifier: Modifier) {
     val strokeColor = stroke.color(colors)
     val strokePx = with(LocalDensity.current) { stroke.width.toPx() }
     Canvas(modifier) {
-        drawVectors(state.vectors, strokeColor, strokePx, stroke.dots)
+        drawVectors(state.vectors, strokeColor, strokePx)
     }
 }
 
@@ -224,7 +225,7 @@ private fun ResizeMark(color: Color) {
     }
 }
 
-private const val RESIZE_STROKE = 0.08f
+private const val RESIZE_STROKE = 0.1f
 private const val RESIZE_CORNER = 0.18f
 private const val RESIZE_ARROW_START = 0.3f
 private const val RESIZE_ARROW_HEAD = 0.2f

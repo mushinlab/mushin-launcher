@@ -6,6 +6,7 @@
     <string name="popup_uninstall">Uninstall</string>
     <string name="popup_remove_from_space">Remove from space</string>
     <string name="home_suggestion">Suggestion: an app you open more often</string>
+    <string name="home_settings">Settings</string>
     <string name="home_edit">Edit home screen</string>
     <string name="home_edit_done">Done</string>
     <string name="home_edit_clock">Clock settings</string>

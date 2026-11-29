@@ -1,6 +1,5 @@
 package com.mushinlab.launcher.feature.home
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -74,9 +73,11 @@ data class HomeWidgetPanel(
             return listOfNotNull(quarter ?: freeCells.firstOrNull())
         }
 
-    fun visibleRows(editing: Boolean): List<Int> = (0 until WidgetCell.ROWS).filter { row ->
-        editing || widgets.any { row in it.cell.row until it.cell.row + it.cell.rowSpan }
-    }
+    val visibleRows: List<Int>
+        get() {
+            val last = widgets.maxOfOrNull { it.cell.row + it.cell.rowSpan } ?: return emptyList()
+            return (0 until last).toList()
+        }
 }
 
 @Immutable
@@ -99,11 +100,11 @@ internal class PanelEdits(
 )
 
 @Immutable
-private class PanelGrid(val cellWidth: Dp, val cellHeight: Dp, val rows: List<Int>) {
+internal class PanelGrid(val cellWidth: Dp, val cellHeight: Dp, val rows: List<Int>) {
     val height: Dp get() = cellHeight * rows.size + WIDGET_GAP * (rows.size - 1)
 
     fun offset(cell: WidgetCell): DpSize =
-        DpSize((cellWidth + WIDGET_GAP) * cell.column, (cellHeight + WIDGET_GAP) * rows.indexOf(cell.row))
+        DpSize((cellWidth + WIDGET_GAP) * cell.column, (cellHeight + WIDGET_GAP) * cell.row)
 
     fun size(cell: WidgetCell): DpSize = DpSize(
         cellWidth * cell.columnSpan + WIDGET_GAP * (cell.columnSpan - 1),
@@ -127,7 +128,7 @@ internal fun HomeWidgetPanel(
     edits: PanelEdits,
     slots: PanelSlots,
 ) {
-    val rows = panel.visibleRows(editing)
+    val rows = panel.visibleRows
     if (rows.isEmpty()) return
     val grid = gridFor(maxWidth, rows)
     var preview by remember(editing) { mutableStateOf<WidgetCell?>(null) }
@@ -136,7 +137,12 @@ internal fun HomeWidgetPanel(
             .height(grid.height)
             .testTag("widget_panel_TOP"),
     ) {
-        if (editing) GridCells(grid, panel.widgets.map { it.cell })
+        val taken = panel.widgets.map { it.cell }
+        if (editing && preview != null) {
+            SpareRows(gridFor(maxWidth, (0 until WidgetCell.ROWS).toList()), grid.height, taken)
+        } else if (editing) {
+            GridCells(grid, taken, Modifier.matchParentSize())
+        }
         panel.widgets.forEach { tile ->
             key(tile.id) { WidgetTile(tile, grid, editing, registry, edits, slots) { preview = it } }
         }
@@ -275,28 +281,6 @@ private fun BoxScope.ResizeHandle(
 }
 
 @Composable
-private fun BoxScope.GridCells(grid: PanelGrid, taken: List<WidgetCell>) {
-    val color = LocalMushinColors.current.textSecondary.copy(alpha = GRID_ALPHA)
-    Canvas(Modifier.matchParentSize().testTag("widget_grid")) {
-        val width = grid.cellWidth.toPx()
-        val height = grid.cellHeight.toPx()
-        val gap = WIDGET_GAP.toPx()
-        val dot = GRID_DOT.toPx()
-        grid.rows.forEachIndexed { index, row ->
-            repeat(WidgetCell.COLUMNS) { column ->
-                if (taken.none { it.overlaps(WidgetCell(column, row)) }) {
-                    drawCircle(
-                        color,
-                        dot,
-                        Offset(column * (width + gap) + width / 2, index * (height + gap) + height / 2),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun PreviewFrame(cell: WidgetCell, grid: PanelGrid) {
     val origin = grid.offset(cell)
     val accent = LocalMushinColors.current.accent
@@ -349,7 +333,7 @@ private fun Modifier.widgetMoveActions(cell: WidgetCell, onMove: (WidgetCell) ->
 }
 
 internal val WIDGET_HEIGHT = 112.dp
-private val WIDGET_GAP = 8.dp
+internal val WIDGET_GAP = 8.dp
 private val TILE_SHAPE = RoundedCornerShape(12.dp)
 private val TILE_BUTTON = 36.dp
 private val TILE_GLYPH = 18.dp
@@ -360,5 +344,3 @@ private val HANDLE_BAR = 4.dp
 private val HANDLE_BACKING = 12.dp
 private const val EDIT_CONTENT_ALPHA = 0.5f
 private const val PREVIEW_ALPHA = 0.15f
-private const val GRID_ALPHA = 0.35f
-private val GRID_DOT = 1.5.dp

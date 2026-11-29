@@ -29,6 +29,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -39,6 +41,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import com.mushinlab.launcher.core.ui.Glyph
+import com.mushinlab.launcher.core.ui.GlyphImage
 import com.mushinlab.launcher.core.ui.LocalMushinColors
 import com.mushinlab.launcher.core.ui.MushinType
 import com.mushinlab.launcher.core.ui.PopupStyle
@@ -99,9 +103,55 @@ fun <T> DropdownRow(
     }
 }
 
+@Composable
+fun <T> MultiDropdownRow(
+    title: String,
+    options: List<Pair<T, String>>,
+    selected: List<T>,
+    tagPrefix: String,
+    onToggle: (T) -> Unit,
+) {
+    val colors = LocalMushinColors.current
+    var expanded by remember { mutableStateOf(false) }
+    var rowWidth by remember { mutableIntStateOf(0) }
+    val names = options.toMap()
+    val summary = selected.mapNotNull { names[it] }.joinToString()
+    Box(Modifier.settingsCard().onSizeChanged { rowWidth = it.width }) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .pressable(role = Role.DropdownList) { expanded = true }
+                .testTag("${tagPrefix}_dropdown")
+                .padding(horizontal = CARD_PADDING, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                BasicText(title, style = MushinType.style(17.sp, colors.textPrimary))
+                Spacer(Modifier.height(2.dp))
+                SingleLineText(summary, MushinType.style(14.sp, colors.textSecondary))
+            }
+            BasicText("▾", style = MushinType.style(17.sp, colors.textSecondary))
+        }
+        if (expanded) {
+            Popup(
+                popupPositionProvider = remember { BelowOrAbove() },
+                onDismissRequest = { expanded = false },
+                properties = PopupProperties(focusable = true),
+            ) {
+                DimBehindWindow(colors.isDark)
+                val choice =
+                    MenuChoice<T>({ it in selected }, { it !in selected || selected.size > 1 }, multiple = true)
+                DropdownMenu(options, choice, tagPrefix, rowWidth, null, null, onToggle)
+            }
+        }
+    }
+}
+
 private class MenuChoice<T>(
     val isSelected: (T) -> Boolean,
     val isEnabled: (T) -> Boolean = { true },
+    val multiple: Boolean = false,
 )
 
 @Composable
@@ -129,8 +179,17 @@ private fun <T> DropdownMenu(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .selectedBackground(choice.isSelected(value))
-                    .pressable(enabled = choice.isEnabled(value), role = Role.RadioButton) { onPick(value) }
+                    .let {
+                        if (choice.multiple) {
+                            it.semantics { selected = choice.isSelected(value) }
+                        } else {
+                            it.selectedBackground(choice.isSelected(value))
+                        }
+                    }
+                    .pressable(
+                        enabled = choice.isEnabled(value),
+                        role = if (choice.multiple) Role.Checkbox else Role.RadioButton,
+                    ) { onPick(value) }
                     .testTag("${tagPrefix}_$value")
                     .alpha(if (choice.isEnabled(value)) 1f else DISABLED_ALPHA)
                     .padding(horizontal = CARD_PADDING),
@@ -143,6 +202,9 @@ private fun <T> DropdownMenu(
                     style?.invoke(value) ?: MushinType.style(16.sp, colors.textPrimary),
                     Modifier.weight(1f),
                 )
+                if (choice.multiple && choice.isSelected(value)) {
+                    GlyphImage(Glyph.CHECK, colors.accent, CHECK_SIZE)
+                }
             }
         }
     }
@@ -189,3 +251,4 @@ private class BelowOrAbove : PopupPositionProvider {
 }
 
 private val MENU_MAX_HEIGHT = 360.dp
+private val CHECK_SIZE = 20.dp

@@ -81,6 +81,17 @@ internal fun HomeBar(state: HomeUiState, editing: Boolean, registry: RowRegistry
                 },
             ) { actions.onSuggestion(anchor) }
         }
+        if (!editing) {
+            DisposableEffect(Unit) { onDispose { registry.block(BAR_SETTINGS, null) } }
+            GlyphButton(
+                Glyph.SETTINGS,
+                stringResource(R.string.home_settings),
+                colors.textPrimary,
+                tag = "home_settings",
+                modifier = Modifier.onGloballyPositioned { registry.block(BAR_SETTINGS, it.boundsInRoot()) },
+                onClick = actions::onOpenSettings,
+            )
+        }
         Spacer(Modifier.width(EDIT_SIZE))
     }
 }
@@ -190,6 +201,7 @@ private fun EditTools(registry: RowRegistry, actions: HomeActions) {
 
 private const val BAR_EDIT = "bar_edit"
 private const val BAR_SUGGEST = "bar_suggest"
+private const val BAR_SETTINGS = "home_settings"
 private const val BAR_TOOLS = "bar_tools"
 private const val DOT_ALPHA = 0.4f
 private val DOT_SIZE = 5.dp

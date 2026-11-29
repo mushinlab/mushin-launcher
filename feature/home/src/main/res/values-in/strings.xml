@@ -6,6 +6,7 @@
     <string name="popup_uninstall">Uninstal</string>
     <string name="popup_remove_from_space">Keluarkan dari ruang</string>
     <string name="home_suggestion">Saran: aplikasi yang lebih sering Anda buka</string>
+    <string name="home_settings">Setelan</string>
     <string name="home_edit">Ubah layar utama</string>
     <string name="home_edit_done">Selesai</string>
     <string name="home_edit_clock">Setelan jam</string>

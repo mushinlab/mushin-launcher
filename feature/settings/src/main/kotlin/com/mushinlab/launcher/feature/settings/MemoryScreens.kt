@@ -184,7 +184,7 @@ internal fun GestureThumbnail(drawing: LearnedDrawing, modifier: Modifier) {
             val center = centers.getValue(char)
             drawText(layout, topLeft = center - Offset(layout.size.width / 2f, layout.size.height / 2f))
         }
-        drawVectors(thumbnailVectors(drawing, size, centers), stroke.color(colors), STROKE.toPx(), stroke.dots)
+        drawVectors(thumbnailVectors(drawing, size, centers), stroke.color(colors), STROKE.toPx())
     }
 }
 

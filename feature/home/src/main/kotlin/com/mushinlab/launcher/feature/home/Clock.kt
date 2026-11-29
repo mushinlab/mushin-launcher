@@ -177,7 +177,7 @@ private fun ClockLabel(text: String, style: TextStyle, tag: String, ink: ClockIn
                 measured = backdrop.scene
                 when {
                     sameScene -> color.animateTo(target, tween(Motion.TRANSITION_MS))
-                    backdrop.fadeMs > 0 -> color.animateTo(target, tween(backdrop.fadeMs))
+                    backdrop.fadeMs > 0 -> color.animateTo(target, tween(backdrop.fadeMs, easing = BackgroundEasing))
                     else -> color.snapTo(target)
                 }
             }

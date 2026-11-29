@@ -61,7 +61,9 @@ class LanguagesUiTest : LauncherUiTestBase() {
             rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.Keyboard) }
             rule.onNodeWithTag("kb_digits").assertDoesNotExist()
             rule.onNodeWithTag("layout_en").assertDoesNotExist()
-            rule.onNodeWithTag("layouts_dropdown").assertDoesNotExist()
+            rule.onNodeWithTag("layouts_de").assertDoesNotExist()
+            rule.onNodeWithTag("layouts_dropdown").performScrollTo().performClick()
+            rule.onNodeWithTag("layouts_ru").assertIsSelected()
             rule.onNodeWithTag("layouts_de").performScrollTo().performClick()
             rule.waitUntil(5_000) { container.settings.settings.value.keyboardLayouts == listOf("en", "ru", "de") }
             rule.onNodeWithTag("layouts_de").assertIsSelected()
@@ -82,6 +84,7 @@ class LanguagesUiTest : LauncherUiTestBase() {
             rule.onNodeWithTag("key_q").assertIsDisplayed()
 
             rule.runOnIdle { rule.activity.launcher.navigator.openSettings(SettingsRoute.Keyboard) }
+            rule.onNodeWithTag("layouts_dropdown").performScrollTo().performClick()
             rule.onNodeWithTag("layouts_ru").performScrollTo().performClick()
             rule.waitUntil(5_000) { container.settings.settings.value.keyboardLayouts == listOf("en", "de") }
             rule.onNodeWithTag("layouts_de").performScrollTo().performClick()

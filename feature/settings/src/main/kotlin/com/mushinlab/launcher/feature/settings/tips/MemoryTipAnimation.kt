@@ -35,7 +35,7 @@ internal fun MemoryTipAnimation(modifier: Modifier = Modifier) {
         stringResource(R.string.memory_add),
     )
     val labels = remember(text, apps, awesome, strings) { MemoryLabels(text, strings, apps, awesome) }
-    val look = TrailLook(stroke.color(colors), stroke.width.value * STROKE_SCALE, stroke.dots)
+    val look = TrailLook(stroke.color(colors), stroke.width.value * STROKE_SCALE)
     TipCanvas(LOOP_MS, STILL_MS, modifier) { time -> drawMemoryTip(time, colors, labels, look) }
 }
 

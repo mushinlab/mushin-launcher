@@ -129,8 +129,12 @@
     <string name="apps_hidden">Ocultos</string>
     <string name="apps_renamed">Renomeados</string>
     <string name="apps_show">Mostrar</string>
-    <string name="apps_none_hidden">Nenhum app oculto</string>
-    <string name="apps_none_renamed">Nenhum app renomeado</string>
+    <string name="apps_hide_add">+ Ocultar um app</string>
+    <string name="apps_rename_add">+ Renomear um app</string>
+    <string name="apps_hide_title">Ocultar um app</string>
+    <string name="apps_rename_title">Renomear um app</string>
+    <string name="apps_name_title">Nome do app</string>
+    <string name="apps_reset_name">Restaurar o nome original</string>
 
     <string name="system_default">Launcher padrão</string>
     <string name="system_default_yes">Sim</string>
@@ -211,7 +215,6 @@
     <string name="background_blur">Desfoque</string>
     <string name="background_row_alpha">Fundo das linhas</string>
     <string name="background_mock_app">App %1$d</string>
-    <string name="style_stroke_dots">Pontos na linha</string>
     <string name="memory_sheet_draft">Esta é a média das suas últimas tentativas. Adicione ou desenhe de novo.</string>
     <string name="settings_tips">Dicas</string>
     <string name="tip_space_title">Configure seu primeiro espaço</string>

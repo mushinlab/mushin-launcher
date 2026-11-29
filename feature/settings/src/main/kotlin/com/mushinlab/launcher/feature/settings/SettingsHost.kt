@@ -94,7 +94,8 @@ private fun SettingsRouteScreen(
         ->
             InputRouteScreen(route, state, actions, push, back)
 
-        SettingsRoute.Apps, SettingsRoute.System -> SystemRouteScreen(route, state, actions, back)
+        SettingsRoute.Apps, SettingsRoute.PickHiddenApp, SettingsRoute.PickRenamedApp, SettingsRoute.System ->
+            SystemRouteScreen(route, state, actions, push, back)
 
         is SettingsRoute.MemoryApp, SettingsRoute.MemoryPickApp ->
             MemoryRouteScreen(route, stack, state, actions, push, back)
@@ -145,10 +146,13 @@ private fun SystemRouteScreen(
     route: SettingsRoute,
     state: SettingsUiState,
     actions: SettingsActions,
+    push: (SettingsRoute) -> Unit,
     back: () -> Unit,
 ) {
     when (route) {
-        SettingsRoute.Apps -> AppsSettingsScreen(state, actions, back)
+        SettingsRoute.Apps -> AppsSettingsScreen(state, actions, push, back)
+        SettingsRoute.PickHiddenApp -> HideAppPicker(state, actions, back)
+        SettingsRoute.PickRenamedApp -> RenameAppPicker(state, actions, back)
         else -> SystemScreen(state, actions, back)
     }
 }

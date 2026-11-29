@@ -126,11 +126,11 @@ private fun VectorsPreview() {
         Canvas(Modifier.size(160.dp, 96.dp)) {
             val vertices = listOf(
                 ShapeVertex(0.1f * size.width, 0.8f * size.height),
-                ShapeVertex(0.35f * size.width, 0.2f * size.height, dwellMs = VectorDots.DWELL_MARK_MS),
+                ShapeVertex(0.35f * size.width, 0.2f * size.height),
                 ShapeVertex(0.6f * size.width, 0.7f * size.height),
                 ShapeVertex(0.9f * size.width, 0.3f * size.height),
             )
-            drawVectors(vertices, color, stroke.width.toPx(), stroke.dots)
+            drawVectors(vertices, color, stroke.width.toPx())
         }
     }
 }

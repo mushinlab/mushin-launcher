@@ -65,6 +65,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.mushinlab.launcher.core.model.HomeListOffset
 import com.mushinlab.launcher.core.model.SwipeDirection
 import com.mushinlab.launcher.core.ui.AppIcon
@@ -182,7 +183,7 @@ private fun HomeHeader(
     editing: Boolean,
     content: @Composable () -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().zIndex(if (editing) 1f else 0f)) {
         Spacer(Modifier.height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding()))
         Box(Modifier.fillMaxWidth().height(HomeDimens.topGap), contentAlignment = Alignment.Center) {
             if (editing) AddWidgetButton(state.widgetPanels.top, registry) { actions.value.onAddWidget(it) }

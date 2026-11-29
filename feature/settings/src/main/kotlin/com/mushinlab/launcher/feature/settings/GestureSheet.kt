@@ -211,7 +211,7 @@ private fun DrawPad(pad: PadState) {
                 drawText(layout, topLeft = center - Offset(layout.size.width / 2f, layout.size.height / 2f))
             }
             val width = stroke.width.toPx()
-            drawVectors(pad.vectors, strokeColor, width, stroke.dots)
+            drawVectors(pad.vectors, strokeColor, width)
         }
         BrushTrailLayer(pad.brush, Modifier.matchParentSize().clipToBounds())
     }

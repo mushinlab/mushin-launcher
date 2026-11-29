@@ -29,7 +29,7 @@ internal fun DrawScope.finger(colors: MushinColors, at: Offset, press: Float, vi
 }
 
 @Immutable
-internal data class TrailLook(val color: Color, val width: Float, val dots: Boolean)
+internal data class TrailLook(val color: Color, val width: Float)
 
 internal fun DrawScope.trail(line: Polyline, progress: Float, look: TrailLook, alpha: Float) {
     if (progress <= 0f || alpha <= 0f) return
@@ -40,7 +40,6 @@ internal fun DrawScope.trail(line: Polyline, progress: Float, look: TrailLook, a
     }
     val stroke = Stroke(width = look.width, cap = StrokeCap.Round, join = StrokeJoin.Round)
     drawPath(path, look.color, alpha = alpha, style = stroke)
-    if (look.dots) drawCircle(look.color, radius = look.width * DOT_TO_WIDTH, center = points.first(), alpha = alpha)
 }
 
 private const val FINGER_RADIUS = 8f
@@ -50,4 +49,3 @@ private const val FINGER_PRESSED_FILL = 0.25f
 private const val FINGER_RING = 0.7f
 private const val FINGER_RING_FADE = 0.4f
 private const val FINGER_STROKE = 1.5f
-private const val DOT_TO_WIDTH = 0.9f

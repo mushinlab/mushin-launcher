@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -69,7 +70,7 @@ internal fun ResultsPane(
     }
     val selected = controller.selected
     LazyColumn(
-        modifier.fadingTopEdge { listState.canScrollForward }.testTag("results"),
+        modifier.fadingEdges({ listState.canScrollForward }, { listState.canScrollBackward }).testTag("results"),
         state = listState,
         reverseLayout = true,
     ) {
@@ -165,18 +166,26 @@ private fun AppRowItem(
     }
 }
 
-private fun Modifier.fadingTopEdge(overflowing: () -> Boolean): Modifier = this
+private fun Modifier.fadingEdges(top: () -> Boolean, bottom: () -> Boolean): Modifier = this
     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
     .drawWithContent {
         drawContent()
-        if (overflowing()) {
-            val height = TOP_FADE.toPx()
+        val height = EDGE_FADE.toPx()
+        if (top()) {
             drawRect(
                 Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = height),
                 size = Size(size.width, height),
                 blendMode = BlendMode.DstIn,
             )
         }
+        if (bottom()) {
+            drawRect(
+                Brush.verticalGradient(0f to Color.Black, 1f to Color.Transparent, startY = size.height - height),
+                topLeft = Offset(0f, size.height - height),
+                size = Size(size.width, height),
+                blendMode = BlendMode.DstIn,
+            )
+        }
     }
 
-private val TOP_FADE = 48.dp
+private val EDGE_FADE = 48.dp

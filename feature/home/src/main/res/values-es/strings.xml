@@ -6,6 +6,7 @@
     <string name="popup_uninstall">Desinstalar</string>
     <string name="popup_remove_from_space">Quitar del espacio</string>
     <string name="home_suggestion">Sugerencia: una app que abres más a menudo</string>
+    <string name="home_settings">Ajustes</string>
     <string name="home_edit">Editar pantalla de inicio</string>
     <string name="home_edit_done">Listo</string>
     <string name="home_edit_clock">Ajustes del reloj</string>

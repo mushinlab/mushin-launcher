@@ -129,8 +129,12 @@
     <string name="apps_hidden">Hidden</string>
     <string name="apps_renamed">Renamed</string>
     <string name="apps_show">Show</string>
-    <string name="apps_none_hidden">No hidden apps</string>
-    <string name="apps_none_renamed">No renamed apps</string>
+    <string name="apps_hide_add">+ Hide an app</string>
+    <string name="apps_rename_add">+ Rename an app</string>
+    <string name="apps_hide_title">Hide an app</string>
+    <string name="apps_rename_title">Rename an app</string>
+    <string name="apps_name_title">App name</string>
+    <string name="apps_reset_name">Restore the original name</string>
 
     <string name="system_default">Default launcher</string>
     <string name="system_default_yes">Yes</string>
@@ -210,7 +214,6 @@
     <string name="background_blur">Blur</string>
     <string name="background_row_alpha">Row background</string>
     <string name="background_mock_app">App %1$d</string>
-    <string name="style_stroke_dots">Dots on the line</string>
     <string name="memory_sheet_draft">This is the average of your last attempts. Add it or draw again.</string>
     <string name="settings_tips">Tips</string>
     <string name="tip_space_title">Set up your first space</string>

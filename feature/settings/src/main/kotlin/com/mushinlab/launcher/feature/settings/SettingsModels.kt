@@ -52,6 +52,10 @@ sealed interface SettingsRoute {
 
     data object Apps : SettingsRoute
 
+    data object PickHiddenApp : SettingsRoute
+
+    data object PickRenamedApp : SettingsRoute
+
     data object System : SettingsRoute
 
     data class MemoryApp(val key: AppKey, val sketch: Boolean = false) : SettingsRoute

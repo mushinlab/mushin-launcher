@@ -1,6 +1,7 @@
 package com.mushinlab.launcher.feature.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,11 +40,11 @@ internal fun AddRow(
             .background(background)
             .onGloballyPositioned { registry.block(HOME_ADD, it.boundsInRoot()) }
             .testTag(HOME_ADD)
-            .padding(horizontal = ADD_PADDING),
+            .padding(end = ADD_END_PADDING),
+        horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val tint = LocalMushinColors.current.textSecondary
-        GlyphButton(Glyph.ADD, stringResource(R.string.home_add_app), tint, tag = "home_add_app", onClick = onAddApp)
         GlyphButton(
             Glyph.FOLDER_ADD,
             stringResource(R.string.home_add_folder),
@@ -51,6 +52,7 @@ internal fun AddRow(
             tag = "home_add_folder",
             onClick = onAddFolder,
         )
+        GlyphButton(Glyph.ADD, stringResource(R.string.home_add_app), tint, tag = "home_add_app", onClick = onAddApp)
     }
 }
 
@@ -60,6 +62,6 @@ internal fun GlyphBadge(glyph: Glyph, size: Dp, modifier: Modifier = Modifier) {
 }
 
 private const val GLYPH_TO_BADGE = 0.6f
-private val ADD_PADDING = 4.dp
+private val ADD_END_PADDING = 12.dp
 
 private const val HOME_ADD = "home_add"

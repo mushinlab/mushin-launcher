@@ -18,6 +18,8 @@ object SettingsRouteCodec {
         SettingsRoute.KeyboardAdvanced,
         SettingsRoute.Gestures,
         SettingsRoute.Apps,
+        SettingsRoute.PickHiddenApp,
+        SettingsRoute.PickRenamedApp,
         SettingsRoute.System,
         SettingsRoute.MemoryPickApp,
         SettingsRoute.Tips,

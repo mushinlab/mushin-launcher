@@ -129,8 +129,12 @@
     <string name="apps_hidden">Tersembunyi</string>
     <string name="apps_renamed">Diganti nama</string>
     <string name="apps_show">Tampilkan</string>
-    <string name="apps_none_hidden">Tidak ada aplikasi tersembunyi</string>
-    <string name="apps_none_renamed">Tidak ada aplikasi yang diganti nama</string>
+    <string name="apps_hide_add">+ Sembunyikan aplikasi</string>
+    <string name="apps_rename_add">+ Ganti nama aplikasi</string>
+    <string name="apps_hide_title">Sembunyikan aplikasi</string>
+    <string name="apps_rename_title">Ganti nama aplikasi</string>
+    <string name="apps_name_title">Nama aplikasi</string>
+    <string name="apps_reset_name">Kembalikan nama asli</string>
 
     <string name="system_default">Launcher default</string>
     <string name="system_default_yes">Ya</string>
@@ -209,7 +213,6 @@
     <string name="background_blur">Buram</string>
     <string name="background_row_alpha">Latar baris</string>
     <string name="background_mock_app">Aplikasi %1$d</string>
-    <string name="style_stroke_dots">Titik pada garis</string>
     <string name="memory_sheet_draft">Ini rata-rata dari percobaan terakhir Anda. Tambahkan atau gambar lagi.</string>
     <string name="settings_tips">Tips</string>
     <string name="tip_space_title">Atur ruang pertama Anda</string>
