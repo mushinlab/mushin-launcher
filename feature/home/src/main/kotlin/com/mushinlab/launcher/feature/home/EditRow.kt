@@ -43,6 +43,7 @@ internal fun EditRow(
     modifier: Modifier,
     handle: Modifier,
     index: Int,
+    count: Int,
     row: HomeRow,
     style: EditRowStyle,
     registry: RowRegistry,
@@ -63,9 +64,9 @@ internal fun EditRow(
             Modifier
                 .fillMaxSize()
                 .offset { IntOffset(-swipe.offsetOf(row.key).roundToInt(), 0) }
-                .background(rowStyle.color(index))
+                .homeTile(rowStyle.color(index), index, count)
                 .swipeToReveal(row.key, swipe)
-                .padding(horizontal = EDIT_ROW_PADDING),
+                .padding(horizontal = TILE_MARGIN),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -126,7 +127,6 @@ private fun BoxScope.RemoveStrip(index: Int, row: HomeRow, swipe: RowSwipe, onRe
     }
 }
 
-private val EDIT_ROW_PADDING = 8.dp
 private val CONTROL_SIZE = 48.dp
 private val HANDLE_SIZE = 20.dp
 private val LABEL_GAP = 8.dp

@@ -373,6 +373,7 @@ private fun HomeRows(
                     Modifier.reorderableRow(move, edits.reorder, remove, actions.value::onMoveRow),
                     Modifier.reorderHandle(move, edits.reorder, actions.value::onMoveRow),
                     index,
+                    visible.size,
                     row,
                     EditRowStyle(layout, rowStyle),
                     registry,
@@ -382,6 +383,7 @@ private fun HomeRows(
             } else {
                 FavoriteRow(
                     index,
+                    visible.size,
                     row,
                     layout,
                     rowStyle,
@@ -399,6 +401,7 @@ private fun HomeRows(
 @Composable
 private fun FavoriteRow(
     index: Int,
+    count: Int,
     row: HomeRow,
     layout: RowLayout,
     rowStyle: RowStyle,
@@ -412,7 +415,7 @@ private fun FavoriteRow(
         Modifier
             .fillMaxWidth()
             .height(rowStyle.height)
-            .background(rowStyle.color(index))
+            .homeTile(rowStyle.color(index), index, count)
             .onGloballyPositioned { registry.update(index, it.boundsInRoot()) }
             .then(
                 if (clickable) {
@@ -437,7 +440,7 @@ private fun FavoriteRow(
                 }
             }
             .testTag("row_$index")
-            .padding(horizontal = HomeDimens.rowPadding),
+            .padding(horizontal = TILE_LABEL_PADDING),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RowLabel(row, index, layout, rowStyle.text, Modifier.weight(1f))

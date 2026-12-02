@@ -50,10 +50,13 @@ class BackgroundUiTest : LauncherUiTestBase() {
         }
     }
 
-    private fun assertRowOverRed(tag: String, zebra: ComposeColor, alpha: Float = DEFAULT_ROW_ALPHA) {
+    private fun assertRowOverRed(tag: String, tile: ComposeColor, alpha: Float = DEFAULT_ROW_ALPHA) {
         val image = rule.onNodeWithTag(tag).captureToImage().asAndroidBitmap()
-        val pixel = image.getPixel(2, image.height / 2)
-        val expected = zebra.toArgb()
+        val pixel = image.getPixel(
+            (TILE_INSIDE * rule.activity.resources.displayMetrics.density).roundToInt(),
+            image.height / 2,
+        )
+        val expected = tile.toArgb()
         fun blend(row: Int, under: Int) = (row * alpha + under * (1 - alpha)).roundToInt()
         assertThat(abs(Color.red(pixel) - blend(Color.red(expected), 255))).isAtMost(TOLERANCE)
         assertThat(abs(Color.green(pixel) - blend(Color.green(expected), 0))).isAtMost(TOLERANCE)
@@ -61,19 +64,19 @@ class BackgroundUiTest : LauncherUiTestBase() {
     }
 
     @Test
-    fun everyHomeRowHasItsZebraBackgroundOverTheImage() {
+    fun everyHomeRowHasItsTileOverTheImage() {
         rule.onNodeWithTag("home_background").assertDoesNotExist()
         seedRedBackground()
         rule.waitUntil(5_000) { runCatching { rule.onNodeWithTag("home_background").assertIsDisplayed() }.isSuccess }
         rule.waitForIdle()
         val colors = MushinColors.from(normalSpace().palette)
-        assertRowOverRed("row_0", colors.zebraA)
-        assertRowOverRed("row_1", colors.zebraB)
-        assertRowOverRed("row_2", colors.zebraA)
+        assertRowOverRed("row_0", colors.keyBackground)
+        assertRowOverRed("row_1", colors.keyBackground)
+        assertRowOverRed("row_2", colors.keyBackground)
         rule.onNodeWithTag("home_add").assertDoesNotExist()
         rule.onNodeWithTag("home_edit").performClick()
         rule.onNodeWithTag("home_add").assertIsDisplayed()
-        assertRowOverRed("home_add", colors.zebraB)
+        assertRowOverRed("home_add", colors.keyBackground)
     }
 
     @Test
@@ -83,11 +86,11 @@ class BackgroundUiTest : LauncherUiTestBase() {
         rule.waitUntil(5_000) { runCatching { rule.onNodeWithTag("home_background").assertIsDisplayed() }.isSuccess }
         rule.waitForIdle()
         val colors = MushinColors.from(normalSpace().palette)
-        assertRowOverRed("row_0", colors.zebraA, alpha = 0.5f)
-        assertRowOverRed("row_1", colors.zebraB, alpha = 0.5f)
+        assertRowOverRed("row_0", colors.keyBackground, alpha = 0.5f)
+        assertRowOverRed("row_1", colors.keyBackground, alpha = 0.5f)
         rule.onNodeWithTag("home_edit").performClick()
         rule.onNodeWithTag("home_add").assertIsDisplayed()
-        assertRowOverRed("home_add", colors.zebraB, alpha = 0.5f)
+        assertRowOverRed("home_add", colors.keyBackground, alpha = 0.5f)
     }
 
     @Test
@@ -311,6 +314,7 @@ class BackgroundUiTest : LauncherUiTestBase() {
         const val SEED_HEIGHT = 240
         const val DEFAULT_ROW_ALPHA = 0.9f
         const val TOLERANCE = 12
+        const val TILE_INSIDE = 20f
         const val WAIT_FRAMES = 300
         const val FRAME_MS = 16L
         const val FADE_DONE_MS = 1_000L

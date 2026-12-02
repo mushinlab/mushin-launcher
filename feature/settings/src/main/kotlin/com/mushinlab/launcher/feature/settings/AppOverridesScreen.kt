@@ -37,7 +37,7 @@ internal fun AppsSettingsScreen(
 ) {
     var editing by remember { mutableStateOf<RenamedApp?>(null) }
     SettingsPage(stringResource(R.string.settings_apps), back) {
-        SectionHeader(stringResource(R.string.apps_hidden))
+        SectionHeader(stringResource(R.string.apps_hidden), first = true)
         state.apps.filter { it.hidden }.forEach { app ->
             OverrideRow(app.label, null, "hidden_${app.label}", null) {
                 GlyphButton(

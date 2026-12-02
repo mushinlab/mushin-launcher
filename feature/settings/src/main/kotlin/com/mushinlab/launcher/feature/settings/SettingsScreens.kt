@@ -105,7 +105,7 @@ internal fun KeyboardAdvancedScreen(state: SettingsUiState, actions: SettingsAct
     val s = state.settings
     val preferences = actions.preferences
     SettingsPage(stringResource(R.string.settings_advanced), back) {
-        SectionHeader(stringResource(R.string.keyboard_gesture_tuning))
+        SectionHeader(stringResource(R.string.keyboard_gesture_tuning), first = true)
         GestureTuningRows(s, preferences)
         SectionHeader(stringResource(R.string.keyboard_restore))
         ButtonRow(stringResource(R.string.keyboard_gesture_tuning_reset), tag = "kb_gesture_tuning_reset") {

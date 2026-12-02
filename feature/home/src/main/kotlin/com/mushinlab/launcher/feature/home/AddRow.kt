@@ -1,6 +1,5 @@
 package com.mushinlab.launcher.feature.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,7 +36,7 @@ internal fun AddRow(
         Modifier
             .fillMaxWidth()
             .height(rowStyle.height)
-            .background(background)
+            .homeTile(background, 0, 1)
             .onGloballyPositioned { registry.block(HOME_ADD, it.boundsInRoot()) }
             .testTag(HOME_ADD)
             .padding(end = ADD_END_PADDING),

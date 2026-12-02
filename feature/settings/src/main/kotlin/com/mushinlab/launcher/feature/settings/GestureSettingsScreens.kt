@@ -46,7 +46,7 @@ internal fun GesturesScreen(
     back: () -> Unit,
 ) {
     SettingsPage(stringResource(R.string.settings_gestures), back) {
-        SectionHeader(stringResource(R.string.gestures_swipes))
+        SectionHeader(stringResource(R.string.gestures_swipes), first = true)
         SwipeDirection.entries.forEach { direction ->
             SwipeRow(direction, state.gestures[direction], actions.preferences, push)
         }

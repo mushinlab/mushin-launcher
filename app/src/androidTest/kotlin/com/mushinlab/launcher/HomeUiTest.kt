@@ -729,7 +729,7 @@ class HomeUiTest : LauncherUiTestBase() {
                 .boundsInRoot
         }
         val icon = { rule.onNodeWithTag("icon_0", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
-        val padding = with(rule.density) { 24.dp.toPx() }
+        val padding = with(rule.density) { 28.dp.toPx() }
         val gap = with(rule.density) { 16.dp.toPx() }
         fun show(align: HomeTextAlign) {
             runBlocking { container.settings.update { it.copy(iconMode = IconMode.RIGHT, homeTextAlign = align) } }

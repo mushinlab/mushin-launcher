@@ -85,7 +85,7 @@ fun SettingsPage(
         val body = if (scrollable) Modifier.weight(1f).verticalScroll(rememberScrollState()) else Modifier.weight(1f)
         val tiles = remember { TileGroup() }
         CompositionLocalProvider(LocalTileGroup provides tiles) {
-            Column(body.padding(vertical = 4.dp)) { content() }
+            Column(body.padding(top = PAGE_TOP, bottom = 4.dp)) { content() }
         }
         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
     }
@@ -94,12 +94,12 @@ fun SettingsPage(
 val LocalSpaceName = staticCompositionLocalOf<String?> { null }
 
 @Composable
-fun SectionHeader(text: String) {
+fun SectionHeader(text: String, first: Boolean = false) {
     val colors = LocalMushinColors.current
     BasicText(
         text,
         style = MushinType.style(13.sp, colors.textSecondary, FontWeight.Medium),
-        modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 24.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = if (first) 0.dp else 24.dp, bottom = 4.dp),
     )
 }
 
@@ -136,6 +136,7 @@ fun NoteText(text: String, color: Color = LocalMushinColors.current.textSecondar
 
 internal const val DISABLED_ALPHA = 0.4f
 internal val CARD_RADIUS = 6.dp
+private val PAGE_TOP = 28.dp
 internal val CARD_MARGIN = 12.dp
 internal val CARD_GAP = 4.dp
 internal val CARD_PADDING = 16.dp

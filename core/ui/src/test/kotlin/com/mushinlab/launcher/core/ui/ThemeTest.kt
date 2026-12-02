@@ -28,15 +28,15 @@ class ThemeTest {
 
     @Test
     fun AC_65_2_homeRowsShareOneBackgroundSeeThroughOnlyOverAnImage() {
-        assertThat(colors.row(overImage = false, alpha = 0.5f)).isEqualTo(colors.zebraA)
-        assertThat(colors.row(overImage = true, alpha = 0.9f)).isEqualTo(colors.zebraA.copy(alpha = 0.9f))
+        assertThat(colors.row(overImage = false, alpha = 0.5f)).isEqualTo(colors.keyBackground)
+        assertThat(colors.row(overImage = true, alpha = 0.9f)).isEqualTo(colors.keyBackground.copy(alpha = 0.9f))
     }
 
     @Test
     fun rowOpacityOverAnImageIsLimitedTo20To100Percent() {
-        assertThat(colors.row(overImage = true, alpha = 0.05f)).isEqualTo(colors.zebraA.copy(alpha = 0.2f))
-        assertThat(colors.row(overImage = true, alpha = 2f)).isEqualTo(colors.zebraA.copy(alpha = 1f))
-        assertThat(colors.row(overImage = true, alpha = Float.NaN)).isEqualTo(colors.zebraA.copy(alpha = 0.9f))
+        assertThat(colors.row(overImage = true, alpha = 0.05f)).isEqualTo(colors.keyBackground.copy(alpha = 0.2f))
+        assertThat(colors.row(overImage = true, alpha = 2f)).isEqualTo(colors.keyBackground.copy(alpha = 1f))
+        assertThat(colors.row(overImage = true, alpha = Float.NaN)).isEqualTo(colors.keyBackground.copy(alpha = 0.9f))
     }
 
     @Test

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 — 2026-12-03
+
+### Changed
+- Apps and folders on the home screen are tiles grouped together, like the settings rows, so each one clearly looks like a button. Over a background image the tiles keep the row opacity of the space.
+- Every settings screen starts at the same distance below its title.
+
 ## 0.15.0 — 2026-12-02
 
 ### Changed

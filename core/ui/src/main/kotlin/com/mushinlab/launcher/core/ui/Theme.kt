@@ -39,9 +39,9 @@ data class MushinColors(
     /** Color of destructive actions, the same in every palette. */
     val danger: Color get() = DANGER
 
-    /** Background of a home row: [zebraA], over an image at opacity [alpha] limited by [SpaceBackground.rowAlpha]. */
+    /** Home row tile: [keyBackground], over an image at opacity [alpha] limited by [SpaceBackground.rowAlpha]. */
     fun row(overImage: Boolean, alpha: Float): Color =
-        if (overImage) zebraA.copy(alpha = SpaceBackground.rowAlpha(alpha)) else zebraA
+        if (overImage) keyBackground.copy(alpha = SpaceBackground.rowAlpha(alpha)) else keyBackground
 
     companion object {
         fun from(p: Palette) = MushinColors(
