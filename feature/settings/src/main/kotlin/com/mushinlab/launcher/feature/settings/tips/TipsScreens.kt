@@ -24,6 +24,7 @@ internal fun TipsScreen(push: (SettingsRoute) -> Unit, back: () -> Unit) {
                 stringResource(tip.title),
                 summary = stringResource(tip.description),
                 tag = "tip_${tip.id}",
+                next = true,
             ) { push(SettingsRoute.Tip(tip.id)) }
         }
     }

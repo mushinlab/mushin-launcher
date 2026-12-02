@@ -2,8 +2,8 @@ package com.mushinlab.launcher.core.search
 
 import java.util.Locale
 
-/** Special keys; [RESIZE] starts adjusting the keyboard width and position. */
-enum class KeyAction { SWITCH_LAYOUT, SPACE, RESIZE }
+/** Special keys; [RESIZE] starts adjusting the keyboard width and position, [BACKSPACE] deletes. */
+enum class KeyAction { SWITCH_LAYOUT, SPACE, RESIZE, BACKSPACE }
 
 /**
  * A key: a letter [char] with an optional [digit] typed by holding or swiping up, or a special [action].
@@ -43,8 +43,8 @@ data class KeyboardLayout(
 /**
  * The layouts: EN (QWERTY), RU (ЙЦУКЕН), ES (QWERTY with ñ), PT (QWERTY with ç), DE (QWERTZ with ü, ö, ä),
  * FR (AZERTY) and ID (QWERTY). Each has three letter rows (the bottom one with the layout switch on the left and
- * an empty gap on the right, where backspace used to be, so the letters keep their places), then a row with the
- * resize and space keys. The top row carries digit hints.
+ * backspace on the right), then a row as tall as a letter row with the resize and space keys. The top row carries
+ * digit hints.
  */
 object KeyboardLayouts {
     private const val DIGITS = "1234567890"
@@ -52,7 +52,6 @@ object KeyboardLayouts {
     private const val HALF_KEY_OF_ELEVEN = 1f / 22
     private const val SIDE_KEY_WEIGHT = 1.5f
     private const val SPACE_WEIGHT = 8.5f
-    private const val SPACE_ROW_SCALE = 2f / 3
     const val LETTER_ROWS = 3
 
     val EN: KeyboardLayout = layout(
@@ -149,13 +148,12 @@ object KeyboardLayouts {
             letters.middle.map { KeySpec(char = it) },
             listOf(KeySpec(action = KeyAction.SWITCH_LAYOUT, weight = SIDE_KEY_WEIGHT)) +
                 letters.bottom.map { KeySpec(char = it) } +
-                KeySpec(weight = SIDE_KEY_WEIGHT),
+                KeySpec(action = KeyAction.BACKSPACE, weight = SIDE_KEY_WEIGHT),
             listOf(
                 KeySpec(action = KeyAction.RESIZE, weight = SIDE_KEY_WEIGHT),
                 KeySpec(action = KeyAction.SPACE, weight = SPACE_WEIGHT),
             ),
         ),
         rowInsets = listOf(0f, middleInset, bottomInset, 0f),
-        rowScales = listOf(1f, 1f, 1f, SPACE_ROW_SCALE),
     )
 }

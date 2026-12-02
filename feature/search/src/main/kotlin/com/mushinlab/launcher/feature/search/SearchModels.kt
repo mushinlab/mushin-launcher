@@ -47,9 +47,6 @@ object SearchDimens {
     val padding: Dp = 16.dp
     val resultIcon: Dp = 24.dp
     val recentDivider: Dp = 1.dp
-    val deleteWidth: Dp = 48.dp
-    val deleteHeight: Dp = 32.dp
-    val deleteTouchWidth: Dp = 56.dp
     val paneTop: Dp = KeyboardDimens.verticalPadding + KeyboardDimens.rowGap / 2 + keyboardGap
     val anchorLength: Dp = 48.dp
     val anchorThickness: Dp = 6.dp

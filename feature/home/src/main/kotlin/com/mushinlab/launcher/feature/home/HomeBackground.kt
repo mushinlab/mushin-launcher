@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import com.mushinlab.launcher.core.ui.SpaceBackdrop
 
-internal const val BACKGROUND_FADE_MS = 2_000
+internal const val BACKGROUND_FADE_MS = 800
 internal val BackgroundEasing: Easing = EaseInOut
 
 @Composable

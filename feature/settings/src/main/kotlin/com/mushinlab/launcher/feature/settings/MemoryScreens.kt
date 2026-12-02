@@ -39,6 +39,7 @@ import com.mushinlab.launcher.core.model.AppKey
 import com.mushinlab.launcher.core.model.ShapeVertex
 import com.mushinlab.launcher.core.ui.LocalMushinColors
 import com.mushinlab.launcher.core.ui.LocalMushinStroke
+import com.mushinlab.launcher.core.ui.MushinButton
 import com.mushinlab.launcher.core.ui.MushinType
 import com.mushinlab.launcher.core.ui.SingleLineText
 import com.mushinlab.launcher.core.ui.drawVectors
@@ -63,6 +64,7 @@ internal fun LearnedGesturesSection(
             value = pluralStringResource(R.plurals.memory_drawings, app.drawings.size, app.drawings.size),
             tag = "memory_app_${app.label}",
             enabled = enabled,
+            next = true,
         ) { push(SettingsRoute.MemoryApp(app.key)) }
     }
     if (state.learned.isNotEmpty()) {
@@ -156,15 +158,7 @@ private fun DrawingRow(drawing: LearnedDrawing, index: Int, onForget: () -> Unit
                 stringResource(R.string.memory_weight, String.format(locale, "%.1f", drawing.weight)),
                 MushinType.style(14.sp, colors.textSecondary),
             )
-            Box(
-                Modifier
-                    .clip(RoundedCornerShape(CARD_RADIUS))
-                    .pressable(onClick = onForget)
-                    .testTag("memory_forget_$index")
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-            ) {
-                BasicText(stringResource(R.string.memory_forget), style = MushinType.style(15.sp, colors.accent))
-            }
+            MushinButton(stringResource(R.string.memory_forget), "memory_forget_$index", onClick = onForget)
         }
     }
 }

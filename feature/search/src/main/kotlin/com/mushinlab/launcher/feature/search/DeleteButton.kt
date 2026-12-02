@@ -6,7 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -45,7 +45,6 @@ internal fun DeleteButton(drawn: Boolean, haptics: Boolean, actions: KeyboardAct
     val description = stringResource(if (drawn) R.string.search_clear_drawing else R.string.search_backspace)
     Box(
         modifier
-            .size(SearchDimens.deleteTouchWidth, SearchDimens.queryHeight)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 contentDescription = description
@@ -59,11 +58,10 @@ internal fun DeleteButton(drawn: Boolean, haptics: Boolean, actions: KeyboardAct
                     onPressed = { pressed = it },
                 )
             },
-        contentAlignment = Alignment.CenterEnd,
     ) {
         Box(
             Modifier
-                .size(SearchDimens.deleteWidth, SearchDimens.deleteHeight)
+                .fillMaxSize()
                 .clip(RoundedCornerShape(KeyboardDimens.radius))
                 .background(colors.keyBackground)
                 .pressFeedback(pressed),

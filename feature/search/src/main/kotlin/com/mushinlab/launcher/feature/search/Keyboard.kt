@@ -61,6 +61,7 @@ fun Keyboard(
     clearTrail: Boolean,
     modifier: Modifier = Modifier,
     excludeSystemGestures: Boolean = true,
+    drawn: Boolean = false,
 ) {
     val density = LocalDensity.current
     val view = LocalView.current
@@ -110,7 +111,7 @@ fun Keyboard(
             },
     ) {
         keys.forEachIndexed { index, key ->
-            KeyView(index, key, state, nextLayoutLabel)
+            KeyboardKey(index, key, state, nextLayoutLabel, KeyDelete(drawn, haptics, actions))
         }
         GlideTrail(state, Modifier.matchParentSize().clipToBounds().testTag("glide_trail"))
         BrushTrailLayer(state.brush, Modifier.matchParentSize().clipToBounds())
@@ -118,6 +119,31 @@ fun Keyboard(
             keys.getOrNull(index)?.let { DigitBubble(it) }
         }
     }
+}
+
+private class KeyDelete(val drawn: Boolean, val haptics: Boolean, val actions: KeyboardActions)
+
+@Composable
+private fun KeyboardKey(
+    index: Int,
+    key: KeyGeometry,
+    state: KeyboardState,
+    nextLayoutLabel: String,
+    delete: KeyDelete,
+) {
+    if (key.spec.action != KeyAction.BACKSPACE) {
+        KeyView(index, key, state, nextLayoutLabel)
+        return
+    }
+    val density = LocalDensity.current
+    DeleteButton(
+        delete.drawn,
+        delete.haptics,
+        delete.actions,
+        Modifier
+            .offset { IntOffset(key.rect.left.roundToInt(), key.rect.top.roundToInt()) }
+            .size(with(density) { key.rect.width.toDp() }, with(density) { key.rect.height.toDp() }),
+    )
 }
 
 @Composable
@@ -170,7 +196,7 @@ private fun KeyView(
 
 private fun keyLabel(spec: KeySpec, nextLayoutLabel: String): String = when (spec.action) {
     KeyAction.SWITCH_LAYOUT -> nextLayoutLabel
-    KeyAction.SPACE, KeyAction.RESIZE -> ""
+    KeyAction.SPACE, KeyAction.RESIZE, KeyAction.BACKSPACE -> ""
     null -> spec.char?.toString().orEmpty()
 }
 

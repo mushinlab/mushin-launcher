@@ -209,7 +209,7 @@ class BackgroundUiTest : LauncherUiTestBase() {
     }
 
     @Test
-    fun AC_72_1_aNewBackgroundFadesInGentlyOverTwoSeconds() {
+    fun AC_78_1_aNewBackgroundFadesInGentlyOverEightHundredMilliseconds() {
         fun centre(): Int {
             val image = rule.onNodeWithTag("home").captureToImage().asAndroidBitmap()
             return image.getPixel(image.width / 2, image.height * 4 / 5)
@@ -313,8 +313,8 @@ class BackgroundUiTest : LauncherUiTestBase() {
         const val TOLERANCE = 12
         const val WAIT_FRAMES = 300
         const val FRAME_MS = 16L
-        const val FADE_DONE_MS = 2_200L
-        const val QUARTER_FADE_MS = 500L
+        const val FADE_DONE_MS = 1_000L
+        const val QUARTER_FADE_MS = 200L
         const val GENTLE = 90
         const val HALF = 128
         const val SAMPLE_STEP = 24

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.0 — 2026-12-02
+
+### Changed
+- A space's background now changes in 0.8 seconds instead of two.
+- Delete is a key at the right end of the third keyboard row, like on a phone keyboard, instead of a button next to the query.
+- The bottom keyboard row with the space bar is as tall as the letter rows.
+- Settings rows are tiles grouped together, so every row looks like something you can tap; rows that open another screen end with an arrow.
+- Text buttons in dialogs, hints, onboarding, the PIN screen and editors are filled pill buttons instead of plain coloured text.
+
 ## 0.14.3 — 2026-11-29
 
 ### Changed

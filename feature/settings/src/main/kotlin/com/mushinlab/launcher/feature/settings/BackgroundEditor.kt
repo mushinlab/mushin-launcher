@@ -59,6 +59,7 @@ import com.mushinlab.launcher.core.model.SpaceBackground
 import com.mushinlab.launcher.core.ui.LocalMushinColors
 import com.mushinlab.launcher.core.ui.LocalMushinFont
 import com.mushinlab.launcher.core.ui.LocalMushinStroke
+import com.mushinlab.launcher.core.ui.MushinButton
 import com.mushinlab.launcher.core.ui.MushinTheme
 import com.mushinlab.launcher.core.ui.MushinType
 import com.mushinlab.launcher.core.ui.SpaceBackdrop
@@ -284,27 +285,17 @@ private fun EditorButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    val colors = LocalMushinColors.current
-    val alpha = if (enabled) 1f else DISABLED_ALPHA
-    Box(
-        Modifier
-            .heightIn(min = BUTTON_HEIGHT)
-            .clip(RoundedCornerShape(CARD_RADIUS))
-            .background(if (primary) colors.accent.copy(alpha = alpha) else Color.Transparent)
-            .pressable(enabled = enabled, onClick = onClick)
-            .testTag(tag)
-            .padding(horizontal = BUTTON_PADDING),
-        contentAlignment = Alignment.Center,
-    ) {
-        val text = if (primary) colors.background else colors.accent.copy(alpha = alpha)
-        BasicText(label, style = MushinType.style(16.sp, text, FontWeight.Medium))
-    }
+    MushinButton(
+        label,
+        tag,
+        primary = primary,
+        enabled = enabled,
+        onClick = onClick,
+    )
 }
 
 private fun percent(value: Float): String = "${(value * PERCENT).roundToInt()} %"
 
 private const val PERCENT = 100
 private val PREVIEW_MARGIN = 8.dp
-private val BUTTON_HEIGHT = 48.dp
-private val BUTTON_PADDING = 16.dp
 private val LABEL_MAX_WIDTH = 140.dp

@@ -288,7 +288,6 @@ private fun PickerInput(
                     )
                     Caret()
                 }
-                if (query.text.isNotEmpty()) DeleteButton(drawn = false, chrome.haptics, keys)
             }
             Spacer(Modifier.height(SearchDimens.keyboardGap))
             Keyboard(

@@ -42,6 +42,7 @@ import com.mushinlab.launcher.core.ui.Glyph
 import com.mushinlab.launcher.core.ui.GlyphButton
 import com.mushinlab.launcher.core.ui.LocalMushinColors
 import com.mushinlab.launcher.core.ui.Motion
+import com.mushinlab.launcher.core.ui.MushinButton
 import com.mushinlab.launcher.core.ui.MushinType
 import com.mushinlab.launcher.core.ui.pressable
 import com.mushinlab.launcher.feature.settings.TextInputDialog
@@ -156,17 +157,7 @@ private fun LearnHintContent(
 
 @Composable
 private fun HintButton(label: String, tag: String, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .heightIn(min = 40.dp)
-            .clip(RoundedCornerShape(LEARN_HINT_RADIUS))
-            .pressable(onClick = onClick)
-            .testTag(tag)
-            .padding(horizontal = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(label, style = MushinType.style(15.sp, LocalMushinColors.current.accent, FontWeight.Medium))
-    }
+    MushinButton(label, tag, Modifier.padding(start = 8.dp), onClick = onClick)
 }
 
 @Composable

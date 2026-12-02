@@ -1,5 +1,6 @@
 package com.mushinlab.launcher.feature.settings
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -32,12 +33,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -47,6 +51,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mushinlab.launcher.core.ui.Glyph
 import com.mushinlab.launcher.core.ui.LocalMushinColors
 import com.mushinlab.launcher.core.ui.MushinType
 import com.mushinlab.launcher.core.ui.SingleLineText
@@ -61,6 +66,7 @@ fun NavRow(
     enabled: Boolean = true,
     selected: Boolean = false,
     tag: String? = null,
+    next: Boolean = false,
     onClick: () -> Unit,
 ) {
     val colors = LocalMushinColors.current
@@ -83,11 +89,27 @@ fun NavRow(
                 BasicText(summary, style = MushinType.style(14.sp, colors.textSecondary))
             }
         }
-        if (value != null) {
-            Spacer(Modifier.width(16.dp))
-            SingleLineText(value, MushinType.style(15.sp, colors.textSecondary))
+        if (value != null || next) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (value != null) {
+                    Spacer(Modifier.width(16.dp))
+                    SingleLineText(value, MushinType.style(15.sp, colors.textSecondary))
+                }
+                if (next) NextMark()
+            }
         }
     }
+}
+
+@Composable
+private fun NextMark() {
+    Spacer(Modifier.width(8.dp))
+    Image(
+        painterResource(Glyph.BACK.res),
+        contentDescription = null,
+        colorFilter = ColorFilter.tint(LocalMushinColors.current.textSecondary),
+        modifier = Modifier.size(NEXT_MARK).scale(-1f, 1f),
+    )
 }
 
 @Composable
@@ -297,3 +319,4 @@ private val INLINE_SLIDER_PADDING = 6.dp
 private val INLINE_VALUE_WIDTH = 48.dp
 private val SLIDER_THUMB = 10.dp
 private const val SLIDER_REST_ALPHA = 0.35f
+private val NEXT_MARK = 18.dp

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mushinlab.launcher.core.ui.LocalMushinColors
+import com.mushinlab.launcher.core.ui.MushinButton
 import com.mushinlab.launcher.core.ui.MushinType
 import com.mushinlab.launcher.core.ui.pressable
 
@@ -125,9 +127,9 @@ private fun DialogFrame(onDismiss: () -> Unit, content: @Composable ColumnScope.
             Modifier
                 .padding(24.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(GROUP_RADIUS))
                 .background(colors.surface)
-                .border(1.dp, colors.divider, RoundedCornerShape(12.dp))
+                .border(1.dp, colors.divider, RoundedCornerShape(GROUP_RADIUS))
                 .pressable(pressedColor = Color.Transparent) {}
                 .padding(20.dp)
                 .testTag("dialog"),
@@ -138,19 +140,18 @@ private fun DialogFrame(onDismiss: () -> Unit, content: @Composable ColumnScope.
 
 @Composable
 private fun DialogButtons(buttons: List<Pair<String, () -> Unit>>) {
-    val colors = LocalMushinColors.current
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         buttons.forEachIndexed { index, (label, action) ->
-            Box(
-                Modifier
-                    .heightIn(min = 48.dp)
-                    .pressable(onClick = action)
-                    .testTag("dialog_button_$index")
-                    .padding(horizontal = 12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                BasicText(label, style = MushinType.style(16.sp, colors.accent, FontWeight.Medium))
-            }
+            MushinButton(
+                label,
+                "dialog_button_$index",
+                primary = index == buttons.lastIndex,
+                onClick = action,
+            )
         }
     }
 }

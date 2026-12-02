@@ -19,15 +19,15 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -83,7 +83,10 @@ fun SettingsPage(
             }
         }
         val body = if (scrollable) Modifier.weight(1f).verticalScroll(rememberScrollState()) else Modifier.weight(1f)
-        Column(body.padding(vertical = 4.dp)) { content() }
+        val tiles = remember { TileGroup() }
+        CompositionLocalProvider(LocalTileGroup provides tiles) {
+            Column(body.padding(vertical = 4.dp)) { content() }
+        }
         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
     }
 }
@@ -104,7 +107,7 @@ fun SectionHeader(text: String) {
 internal fun Modifier.settingsCard(): Modifier = this
     .fillMaxWidth()
     .padding(horizontal = CARD_MARGIN, vertical = CARD_GAP / 2)
-    .clip(RoundedCornerShape(CARD_RADIUS))
+    .tile(LocalTileGroup.current, LocalMushinColors.current.keyBackground)
 
 @Composable
 fun CardGap() {

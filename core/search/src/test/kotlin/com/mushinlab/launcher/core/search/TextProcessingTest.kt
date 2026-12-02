@@ -84,13 +84,14 @@ class TextProcessingTest {
     }
 
     @Test
-    fun bottomLetterRowEndsWithAGapInsteadOfBackspace() {
+    fun AC_79_1_bottomLetterRowEndsWithBackspaceAndEveryRowIsAsTallAsALetterRow() {
         KeyboardLayouts.all.forEach { layout ->
             val bottom = layout.rows[2]
             assertThat(bottom.first().action).isEqualTo(KeyAction.SWITCH_LAYOUT)
-            assertThat(bottom.last().isGap).isTrue()
+            assertThat(bottom.last().action).isEqualTo(KeyAction.BACKSPACE)
             assertThat(bottom.last().weight).isEqualTo(bottom.first().weight)
-            assertThat(layout.rows.flatten().count { it.isGap }).isEqualTo(1)
+            assertThat(layout.rows.flatten().count { it.isGap }).isEqualTo(0)
+            assertThat(layout.rowScales.distinct()).containsExactly(1f)
         }
     }
 

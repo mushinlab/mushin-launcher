@@ -48,7 +48,7 @@ fun <T> SegmentedRow(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(SEGMENT_RADIUS))
-                .background(colors.keyBackground)
+                .background(colors.background)
                 .padding(SEGMENT_INSET),
         ) {
             options.forEach { (value, label) ->

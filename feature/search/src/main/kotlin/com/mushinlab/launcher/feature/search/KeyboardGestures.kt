@@ -53,6 +53,8 @@ internal suspend fun PointerInputScope.handleKeys(
         while (true) {
             awaitPointerEvent().changes.forEach { change ->
                 when {
+                    change.isConsumed -> Unit
+
                     change.pressed && !change.previousPressed -> handler.onDown(
                         change.id,
                         change.position,
@@ -193,6 +195,7 @@ private class KeyboardGestureHandler(
                 KeyAction.SWITCH_LAYOUT -> target.onSwitchLayout()
                 KeyAction.SPACE -> type(' ')
                 KeyAction.RESIZE -> target.onResize()
+                KeyAction.BACKSPACE -> target.onBackspace()
                 null -> spec.char?.let(::type)
             }
         }

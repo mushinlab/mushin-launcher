@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mushinlab.launcher.core.ui.LocalMushinColors
 import com.mushinlab.launcher.core.ui.Motion
+import com.mushinlab.launcher.core.ui.MushinButton
 import com.mushinlab.launcher.core.ui.MushinType
 import com.mushinlab.launcher.core.ui.pressable
 import com.mushinlab.launcher.feature.settings.R
@@ -125,15 +126,7 @@ private fun OnboardingFooter(pager: OnboardingPager, onFinish: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f)) {
-            BasicText(
-                stringResource(R.string.onboarding_skip),
-                style = MushinType.style(16.sp, colors.textSecondary),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(BUTTON_RADIUS))
-                    .pressable(onClick = onFinish)
-                    .testTag("onboarding_skip")
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            )
+            MushinButton(stringResource(R.string.onboarding_skip), "onboarding_skip", onClick = onFinish)
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
             NextButton(

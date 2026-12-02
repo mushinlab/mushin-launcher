@@ -69,7 +69,7 @@ class KeyboardUiTest : LauncherUiTestBase() {
     }
 
     @Test
-    fun AC_58_1_spaceRowIsTwoThirdsOfALetterRowAndKeyboardSitsAtTheBottomWithInnerPadding() {
+    fun AC_79_2_spaceRowIsAsTallAsALetterRowAndKeyboardSitsAtTheBottomWithInnerPadding() {
         openSearch()
         val q = rule.onNodeWithTag("key_q").fetchSemanticsNode().boundsInRoot
         val space = rule.onNodeWithTag("key_SPACE").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
@@ -78,8 +78,7 @@ class KeyboardUiTest : LauncherUiTestBase() {
         val navBar = ViewCompat.getRootWindowInsets(rule.activity.window.decorView)
             ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
         with(rule.density) {
-            assertThat(space.height + KeyboardDimens.rowGap.toPx())
-                .isWithin(2f).of((q.height + KeyboardDimens.rowGap.toPx()) * 2 / 3)
+            assertThat(space.height).isWithin(2f).of(q.height)
             assertThat(search.bottom - navBar - keyboard.bottom)
                 .isWithin(2f).of((SearchDimens.paneGap + SearchDimens.panePadding).toPx())
         }
@@ -192,9 +191,9 @@ class KeyboardUiTest : LauncherUiTestBase() {
         openSearch()
         drawOnKeyboard("maps")
         rule.onNodeWithText("×", useUnmergedTree = true).assertIsDisplayed()
-        val row = rule.onNodeWithTag("query_row").fetchSemanticsNode().boundsInRoot
+        val button = rule.onNodeWithTag("key_BACKSPACE").fetchSemanticsNode().boundsInRoot
         val cross = rule.onNodeWithText("×", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        assertThat(row.contains(cross.center)).isTrue()
+        assertThat(button.contains(cross.center)).isTrue()
         rule.onNodeWithTag("key_BACKSPACE").performClick()
         rule.onNodeWithTag("query", useUnmergedTree = true).assertTextEquals("")
         rule.onNodeWithTag("key_m").performClick()
@@ -202,24 +201,22 @@ class KeyboardUiTest : LauncherUiTestBase() {
     }
 
     @Test
-    fun deleteButtonSitsAtTheRightEdgeOfTheQueryRowAndIsLowerThanAKey() {
+    fun AC_79_1_deleteKeyEndsTheThirdRowLikeOnAPhoneKeyboard() {
         openSearch()
-        rule.onNodeWithTag("key_BACKSPACE").assertDoesNotExist()
-        rule.onNodeWithTag("key_c").performClick()
-        val row = rule.onNodeWithTag("query_row").fetchSemanticsNode().boundsInRoot
         val button = rule.onNodeWithTag("key_BACKSPACE").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        val q = rule.onNodeWithTag("key_q").fetchSemanticsNode().boundsInRoot
-        assertThat(button.left).isAtLeast(row.left)
-        assertThat(button.top).isAtLeast(row.top)
-        assertThat(button.bottom).isAtMost(row.bottom)
-        assertThat(button.right).isAtMost(row.right)
-        assertThat(button.left).isGreaterThan(row.center.x)
-        with(rule.density) { assertThat(row.right - button.right).isLessThan(KeyboardDimens.gap.toPx() + 1f) }
-        assertThat((button.top + button.bottom) / 2).isWithin(2f).of(row.center.y)
-        assertThat(button.height).isLessThan(q.height)
+        val m = rule.onNodeWithTag("key_m").fetchSemanticsNode().boundsInRoot
+        val switch = rule.onNodeWithTag("key_SWITCH_LAYOUT").fetchSemanticsNode().boundsInRoot
+        val keyboard = rule.onNodeWithTag("keyboard").fetchSemanticsNode().boundsInRoot
+        val row = rule.onNodeWithTag("query_row").fetchSemanticsNode().boundsInRoot
+        assertThat(button.top).isWithin(1f).of(m.top)
+        assertThat(button.height).isWithin(1f).of(m.height)
+        assertThat(button.width).isWithin(1f).of(switch.width)
+        assertThat(button.left).isGreaterThan(m.right)
+        assertThat(keyboard.right - button.right).isLessThan(20f)
+        assertThat(button.top).isGreaterThan(row.bottom)
+        rule.onNodeWithTag("key_c").performClick()
         rule.onNodeWithTag("key_BACKSPACE").performClick()
         rule.onNodeWithTag("query", useUnmergedTree = true).assertTextEquals("")
-        rule.onNodeWithTag("key_BACKSPACE").assertDoesNotExist()
     }
 
     @Test

@@ -53,6 +53,7 @@ import com.mushinlab.launcher.core.ui.BrushPoint
 import com.mushinlab.launcher.core.ui.BrushTrailLayer
 import com.mushinlab.launcher.core.ui.LocalMushinColors
 import com.mushinlab.launcher.core.ui.LocalMushinStroke
+import com.mushinlab.launcher.core.ui.MushinButton
 import com.mushinlab.launcher.core.ui.MushinType
 import com.mushinlab.launcher.core.ui.drawVectors
 import com.mushinlab.launcher.core.ui.pressable
@@ -226,22 +227,14 @@ private fun SheetButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    val colors = LocalMushinColors.current
-    Box(
-        modifier
-            .height(48.dp)
-            .clip(RoundedCornerShape(CARD_RADIUS))
-            .background(if (accent) colors.accent else colors.keyBackground)
-            .pressable(enabled = enabled, onClick = onClick)
-            .testTag(tag),
-        contentAlignment = Alignment.Center,
-    ) {
-        val text = if (accent) colors.background else colors.textPrimary
-        BasicText(
-            label,
-            style = MushinType.style(16.sp, text.copy(alpha = if (enabled) 1f else DISABLED_ALPHA), FontWeight.Medium),
-        )
-    }
+    MushinButton(
+        label,
+        tag,
+        modifier,
+        primary = accent,
+        enabled = enabled,
+        onClick = onClick,
+    )
 }
 
 private val PAD_ROW = 66.dp

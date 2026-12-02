@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mushinlab.launcher.core.ui.LocalMushinColors
+import com.mushinlab.launcher.core.ui.MushinButton
 import com.mushinlab.launcher.core.ui.MushinType
 import com.mushinlab.launcher.core.ui.SingleLineText
 import com.mushinlab.launcher.core.ui.pressable
@@ -66,10 +67,10 @@ internal fun PrivateGateLayer(vm: LauncherViewModel) {
             Spacer(Modifier.height(20.dp))
             PinKeypad(onDigit = vm.privateSpace::digit, onBackspace = vm.privateSpace::backspace)
             Spacer(Modifier.height(8.dp))
-            SingleLineText(
+            MushinButton(
                 stringResource(R.string.private_cancel),
-                MushinType.style(MushinType.secondarySize, colors.textSecondary),
-                Modifier.pressable(onClick = vm.privateSpace::cancel).padding(12.dp).testTag("private_pin_cancel"),
+                "private_pin_cancel",
+                onClick = vm.privateSpace::cancel,
             )
         }
     }

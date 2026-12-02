@@ -181,12 +181,12 @@ class SearchControllerTest {
             topPadding = 10f,
             gap = 10f,
         )
-        assertThat(keys.size).isEqualTo(10 + 9 + 8 + 2)
+        assertThat(keys.size).isEqualTo(10 + 9 + 9 + 2)
         val space = keys.single { it.spec.action == KeyAction.SPACE }
         val resize = keys.single { it.spec.action == KeyAction.RESIZE }
         assertThat(resize.rect.right).isLessThan(space.rect.left)
         assertThat(space.rect.right).isGreaterThan(1060f)
-        assertThat(space.rect.height + 10f).isWithin(0.01f).of((keys[0].rect.height + 10f) * 2 / 3)
+        assertThat(space.rect.height).isWithin(0.01f).of(keys[0].rect.height)
         assertThat(space.rect.bottom + 5f + 10f)
             .isEqualTo(KeyboardGeometry.height(KeyboardLayouts.EN, rowHeight = 136f, padding = 10f))
         val q = keys.indexOfFirst { it.spec.char == 'q' }
@@ -195,7 +195,8 @@ class SearchControllerTest {
         assertThat(KeyboardGeometry.hit(keys, gapBetweenQandW)).isNotNull()
         val m = keys.first { it.spec.char == 'm' }
         assertThat(keys.none { it.spec.isGap }).isTrue()
-        assertThat(keys.filter { it.rect.left > m.rect.right && it.rect.top == m.rect.top }).isEmpty()
+        assertThat(keys.filter { it.rect.left > m.rect.right && it.rect.top == m.rect.top }.map { it.spec.action })
+            .containsExactly(KeyAction.BACKSPACE)
         val a = keys.first { it.spec.char == 'a' }
         assertThat(a.rect.left).isGreaterThan(54f)
     }

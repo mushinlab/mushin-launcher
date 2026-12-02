@@ -40,26 +40,32 @@ private fun RootRows(push: (SettingsRoute) -> Unit) {
     NavRow(
         stringResource(R.string.settings_spaces),
         tag = "nav_spaces",
+        next = true,
     ) { push(SettingsRoute.Spaces) }
     NavRow(
         stringResource(R.string.settings_keyboard),
         tag = "nav_keyboard",
+        next = true,
     ) { push(SettingsRoute.Keyboard) }
     NavRow(
         stringResource(R.string.settings_gestures),
         tag = "nav_gestures",
+        next = true,
     ) { push(SettingsRoute.Gestures) }
     NavRow(
         stringResource(R.string.settings_apps),
         tag = "nav_apps",
+        next = true,
     ) { push(SettingsRoute.Apps) }
     NavRow(
         stringResource(R.string.settings_tips),
         tag = "nav_tips",
+        next = true,
     ) { push(SettingsRoute.Tips) }
     NavRow(
         stringResource(R.string.settings_system),
         tag = "nav_system",
+        next = true,
     ) { push(SettingsRoute.System) }
 }
 
@@ -89,6 +95,7 @@ internal fun KeyboardSettingsScreen(
             stringResource(R.string.settings_advanced),
             summary = stringResource(R.string.keyboard_gesture_tuning),
             tag = "nav_keyboard_advanced",
+            next = true,
         ) { push(SettingsRoute.KeyboardAdvanced) }
     }
 }

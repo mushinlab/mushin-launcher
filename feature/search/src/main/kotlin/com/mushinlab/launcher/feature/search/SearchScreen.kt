@@ -227,7 +227,7 @@ private fun InputPane(
                     bottom = if (typing) SearchDimens.panePadding else 0.dp,
                 ),
         ) {
-            QueryRow(controller, chrome.haptics, actions)
+            QueryRow(controller, actions)
             if (typing) {
                 val glide = remember(chrome.gestureShiftPenalty, chrome.gestureSuggestMargin, controller) {
                     Glide(chrome.gestureShiftPenalty, chrome.gestureSuggestMargin, controller.gestures::decode)
@@ -242,6 +242,7 @@ private fun InputPane(
                         glide,
                         clearTrail = controller.query.isEmpty() && !controller.suggesting,
                         excludeSystemGestures = active,
+                        drawn = controller.fromGesture,
                     )
                 }
             }
@@ -294,7 +295,7 @@ private fun BoxScope.FitOverlay(
 }
 
 @Composable
-private fun QueryRow(controller: SearchController, haptics: Boolean, actions: SearchActions) {
+private fun QueryRow(controller: SearchController, actions: SearchActions) {
     val colors = LocalMushinColors.current
     Row(
         Modifier
@@ -318,9 +319,6 @@ private fun QueryRow(controller: SearchController, haptics: Boolean, actions: Se
                 )
                 Caret()
             }
-        }
-        if (controller.query.isNotEmpty() || controller.suggesting) {
-            DeleteButton(controller.fromGesture, haptics, actions)
         }
     }
 }
