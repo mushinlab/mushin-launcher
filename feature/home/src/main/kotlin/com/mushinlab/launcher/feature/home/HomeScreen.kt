@@ -312,37 +312,39 @@ internal fun FavoritesList(
         val scrolls =
             rowStyle.height * visible.size > minOf(rowStyle.height * editing.rowsInView(visible.size), viewport)
         LaunchedEffect(visible.size) { registry.retainBelow(visible.size) }
-        Column(verticalArrangement = Arrangement.Top) {
-            ScrollingRows(
-                visible.size,
-                rowStyle,
-                editing,
-                registry,
-                availableHeight - if (editing.editing) rowStyle.height else 0.dp,
-            ) {
-                HomeRows(
-                    visible,
-                    state,
-                    RowEdits(reorder, swipe, editing.editing),
+        CompositionLocalProvider(LocalGlyphHalo provides false) {
+            Column(verticalArrangement = Arrangement.Top) {
+                ScrollingRows(
+                    visible.size,
                     rowStyle,
+                    editing,
                     registry,
-                    pressedRow,
-                    scrolls,
-                    actions,
-                )
-            }
-            AnimatedVisibility(
-                visible = (editing.editing || state.rows.isEmpty()) && state.rows.size < capacity,
-                enter = fadeIn(tween(Motion.TRANSITION_MS)),
-                exit = fadeOut(tween(Motion.TRANSITION_MS)),
-            ) {
-                AddRow(
-                    rowStyle,
-                    rowStyle.color(visible.size),
-                    registry,
-                    onAddFolder = { actions.value.onAddFolder() },
-                    onAddApp = { actions.value.onAddApps() },
-                )
+                    availableHeight - if (editing.editing) rowStyle.height else 0.dp,
+                ) {
+                    HomeRows(
+                        visible,
+                        state,
+                        RowEdits(reorder, swipe, editing.editing),
+                        rowStyle,
+                        registry,
+                        pressedRow,
+                        scrolls,
+                        actions,
+                    )
+                }
+                AnimatedVisibility(
+                    visible = (editing.editing || state.rows.isEmpty()) && state.rows.size < capacity,
+                    enter = fadeIn(tween(Motion.TRANSITION_MS)),
+                    exit = fadeOut(tween(Motion.TRANSITION_MS)),
+                ) {
+                    AddRow(
+                        rowStyle,
+                        rowStyle.color(visible.size),
+                        registry,
+                        onAddFolder = { actions.value.onAddFolder() },
+                        onAddApp = { actions.value.onAddApps() },
+                    )
+                }
             }
         }
     }

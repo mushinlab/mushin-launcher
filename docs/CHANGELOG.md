@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.1 — 2026-12-03
+
+### Changed
+- Swiping a home row to remove it no longer slides the whole row away: its tile shrinks in place and a solid red tile with a white bin grows beside it.
+
+### Fixed
+- Icons on the home screen tiles, such as the add buttons in edit mode, are no longer blurred over a background image.
+
 ## 0.16.0 — 2026-12-03
 
 ### Changed

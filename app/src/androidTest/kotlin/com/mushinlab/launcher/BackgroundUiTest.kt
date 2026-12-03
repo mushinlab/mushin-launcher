@@ -80,6 +80,25 @@ class BackgroundUiTest : LauncherUiTestBase() {
     }
 
     @Test
+    fun iconsOnHomeTilesHaveNoHaloOverTheImage() {
+        seedRedBackground()
+        rule.waitUntil(5_000) { runCatching { rule.onNodeWithTag("home_background").assertIsDisplayed() }.isSuccess }
+        rule.onNodeWithTag("home_edit").performClick()
+        rule.onNodeWithTag("home_add_app").assertIsDisplayed()
+        rule.waitForIdle()
+        val image = rule.onNodeWithTag("home_add_app").captureToImage().asAndroidBitmap()
+        val dp = rule.activity.resources.displayMetrics.density
+        val tile = image.getPixel((2 * dp).roundToInt(), (2 * dp).roundToInt())
+        val nearStroke = image.getPixel(
+            (image.width / 2 - HALO_PROBE * dp).roundToInt(),
+            (image.height / 2 - HALO_PROBE * dp).roundToInt(),
+        )
+        assertThat(abs(Color.red(nearStroke) - Color.red(tile))).isAtMost(TOLERANCE)
+        assertThat(abs(Color.green(nearStroke) - Color.green(tile))).isAtMost(TOLERANCE)
+        assertThat(abs(Color.blue(nearStroke) - Color.blue(tile))).isAtMost(TOLERANCE)
+    }
+
+    @Test
     fun homeRowsFollowTheRowOpacityOfTheSpace() {
         runBlocking { container.looks.setBackgroundLook(normalId, brightness = 0f, blur = 0f, rowAlpha = 0.5f) }
         seedRedBackground()
@@ -315,6 +334,7 @@ class BackgroundUiTest : LauncherUiTestBase() {
         const val DEFAULT_ROW_ALPHA = 0.9f
         const val TOLERANCE = 12
         const val TILE_INSIDE = 20f
+        const val HALO_PROBE = 2.5f
         const val WAIT_FRAMES = 300
         const val FRAME_MS = 16L
         const val FADE_DONE_MS = 1_000L
