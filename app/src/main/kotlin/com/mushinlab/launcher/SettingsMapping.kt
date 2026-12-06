@@ -4,11 +4,11 @@ import com.mushinlab.launcher.core.model.AppKey
 import com.mushinlab.launcher.core.model.AppUsage
 import com.mushinlab.launcher.core.model.FolderKeys
 import com.mushinlab.launcher.core.model.GestureAction
+import com.mushinlab.launcher.core.model.LaunchHours
 import com.mushinlab.launcher.core.model.LearnedGesture
 import com.mushinlab.launcher.core.model.SpaceType
 import com.mushinlab.launcher.core.model.SpaceUsage
 import com.mushinlab.launcher.core.model.SwipeDirection
-import com.mushinlab.launcher.core.model.Usefulness
 import com.mushinlab.launcher.core.search.Alphabet
 import com.mushinlab.launcher.feature.settings.EditorItem
 import com.mushinlab.launcher.feature.settings.FolderSummary
@@ -17,8 +17,8 @@ import com.mushinlab.launcher.feature.settings.LearnedApp
 import com.mushinlab.launcher.feature.settings.LearnedDrawing
 import com.mushinlab.launcher.feature.settings.PickerApp
 import com.mushinlab.launcher.feature.settings.RenamedApp
-import com.mushinlab.launcher.feature.settings.ScoreRow
 import com.mushinlab.launcher.feature.settings.SettingsUiState
+import com.mushinlab.launcher.feature.settings.SpaceLaunches
 import com.mushinlab.launcher.feature.settings.SpaceSummary
 import com.mushinlab.launcher.feature.settings.UsageRow
 import kotlinx.collections.immutable.toImmutableList
@@ -77,8 +77,13 @@ private fun editorItem(d: LauncherData, key: AppKey) = EditorItem(
     missing = key !in d.apps && FolderKeys.idOf(key)?.let(d.folders::containsKey) != true,
 )
 
-internal fun SettingsUiState.withMemory(samples: List<LearnedGesture>, usage: Map<AppKey, AppUsage>): SettingsUiState {
+internal fun SettingsUiState.withMemory(
+    samples: List<LearnedGesture>,
+    usage: Map<AppKey, AppUsage>,
+    spaceUsage: Map<Long, List<SpaceUsage>>,
+): SettingsUiState {
     val labels = apps.associate { it.key to it.label }
+    val bySpace = spaceUsage.values.flatten().groupBy { it.key }
     return copy(
         learned = samples.groupBy { it.key }
             .mapNotNull { (key, list) ->
@@ -91,21 +96,18 @@ internal fun SettingsUiState.withMemory(samples: List<LearnedGesture>, usage: Ma
             .sortedWith(Alphabet.comparator { it.label })
             .toImmutableList(),
         usage = usage.values
-            .mapNotNull { u -> labels[u.key]?.let { UsageRow(u.key, it, u.launchCount) } }
+            .mapNotNull { u -> labels[u.key]?.let { usageRow(u, it, bySpace[u.key].orEmpty()) } }
             .sortedByDescending { it.launches }
             .toImmutableList(),
     )
 }
 
+private fun SettingsUiState.usageRow(usage: AppUsage, label: String, perSpace: List<SpaceUsage>): UsageRow {
+    val names = spaces.associate { it.id to it.name }
+    val launches = perSpace.sortedByDescending { it.launchCount }
+        .mapNotNull { u -> names[u.spaceId]?.let { SpaceLaunches(it, u.launchCount) } }
+    return UsageRow(usage.key, label, usage.launchCount, launches.toImmutableList(), LaunchHours.busiest(usage.hours))
+}
+
 internal fun SettingsUiState.withBackgrounds(versions: Map<Long, Int>): SettingsUiState =
     copy(spaces = spaces.map { it.copy(backgroundVersion = versions[it.id]) }.toImmutableList())
-
-internal fun SettingsUiState.withUsefulness(usage: List<SpaceUsage>, now: Long): SettingsUiState {
-    val labels = apps.associate { it.key to it.label }
-    return copy(
-        usefulness = Usefulness.scores(usage, now)
-            .mapNotNull { (key, score) -> labels[key]?.let { ScoreRow(key, it, score) } }
-            .sortedByDescending { it.score }
-            .toImmutableList(),
-    )
-}

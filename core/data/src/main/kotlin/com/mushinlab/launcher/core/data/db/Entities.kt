@@ -105,6 +105,7 @@ data class AppUsageEntity(
     @ColumnInfo(name = "launch_count") val launchCount: Int,
     @ColumnInfo(name = "last_launched_at") val lastLaunchedAt: Long,
     @ColumnInfo(name = "decayed_score") val decayedScore: Double,
+    @ColumnInfo(name = "launch_hours", defaultValue = "") val launchHours: String = "",
 )
 
 @Entity(

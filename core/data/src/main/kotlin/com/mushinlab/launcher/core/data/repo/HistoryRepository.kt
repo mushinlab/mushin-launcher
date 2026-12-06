@@ -9,6 +9,7 @@ import com.mushinlab.launcher.core.data.db.SpaceUsageEntity
 import com.mushinlab.launcher.core.data.db.toModel
 import com.mushinlab.launcher.core.model.AppKey
 import com.mushinlab.launcher.core.model.AppUsage
+import com.mushinlab.launcher.core.model.LaunchHours
 import com.mushinlab.launcher.core.model.SearchRecent
 import com.mushinlab.launcher.core.model.SpaceLimits
 import com.mushinlab.launcher.core.model.SpaceUsage
@@ -86,9 +87,9 @@ class HistoryRepository(
         .stateIn(scope, SharingStarted.Eagerly, persistentMapOf())
 
     /**
-     * Records one launch in one transaction: global usage always; space usage and today's launch day when
-     * [spaceId] is set, dropping launch days older than [Usefulness.DAYS_KEPT] days; and a search recent when the
-     * launch came from search; recents are trimmed to the per-space limit.
+     * Records one launch in one transaction: global usage with its local hour always; space usage and today's
+     * launch day when [spaceId] is set, dropping launch days older than [Usefulness.DAYS_KEPT] days; and a search
+     * recent when the launch came from search; recents are trimmed to the per-space limit.
      */
     suspend fun recordLaunch(key: AppKey, spaceId: Long?, fromSearch: Boolean) {
         val now = clock()
@@ -106,6 +107,7 @@ class HistoryRepository(
                     } else {
                         UsageDecay.increment(usage.decayedScore, usage.lastLaunchedAt, now)
                     },
+                    launchHours = LaunchHours.add(usage?.launchHours.orEmpty(), hourOf(now)),
                 ),
             )
             if (spaceId != null) {
@@ -180,6 +182,8 @@ class HistoryRepository(
     }
 
     private fun today(): Long = dayOf(clock())
+
+    private fun hourOf(epochMs: Long): Int = Instant.ofEpochMilli(epochMs).atZone(zone()).hour
 
     private fun dayOf(epochMs: Long): Long = Instant.ofEpochMilli(epochMs).atZone(zone()).toLocalDate().toEpochDay()
 }

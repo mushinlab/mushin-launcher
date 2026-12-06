@@ -15,8 +15,6 @@
     <string name="learn_hints">Lernhinweise</string>
     <string name="learn_hints_note">Erkennt der Launcher mehrere Zeichnungen auf dem Startbildschirm nacheinander nicht, bietet oben eine Karte an, ihm diese Form beizubringen.</string>
     <string name="privacy_delete_memory">Gedächtnis löschen</string>
-    <string name="privacy_delete_memory_note">Löscht den Startverlauf und die gelernten Gesten. Bereiche, Einstellungen und Hintergründe bleiben.</string>
-    <string name="privacy_delete_memory_confirm">Startverlauf und alle gelernten Gesten löschen? Suche, Vorschläge und Zeichnungen lernen dann neu.</string>
     <string name="privacy_data">Gespeicherte Daten</string>
     <string name="settings_press">Tippanimation</string>
     <string name="settings_apps">Ausgeblendet &amp; umbenannt</string>
@@ -151,7 +149,6 @@
     <string name="memory_gestures_none">Noch nichts. Eine Geste wird gemerkt, wenn du eine App öffnest, nachdem du eine Zeichnung korrigiert oder aus den Vorschlägen gewählt hast.</string>
     <string name="memory_forget_gestures">Alle Gesten vergessen</string>
     <string name="memory_forget_gestures_confirm">Alle gelernten Gesten vergessen? Die Erkennung kehrt zum Ausgangszustand zurück.</string>
-    <string name="memory_usage">Starthäufigkeit</string>
     <string name="memory_usage_note">Danach werden die Suchergebnisse sortiert.</string>
     <string name="memory_usage_none">Noch leer.</string>
     <string name="memory_erase">Löschen</string>
@@ -172,8 +169,6 @@
     <string name="weight_light">Leicht</string>
     <string name="weight_regular">Normal</string>
     <string name="weight_medium">Mittel</string>
-    <string name="memory_usefulness">Nützlichkeit in „%1$s“</string>
-    <string name="memory_usefulness_note">Ein Wert von 1 bis 100: wie oft und wie kürzlich du die App in diesem Bereich geöffnet hast. Hat eine App, die nicht auf dem Startbildschirm ist, einen deutlich höheren Wert als eine, die dort ist, erscheint unten rechts ein „?“ mit einem Vorschlag.</string>
     <string name="home_clock_note">Tippe auf die Uhr, um die Uhr-App zu öffnen. Die Uhr ist ein Feld im Widget-Bereich: Verschiebe oder entferne sie wie jedes andere Widget.</string>
     <string name="settings_back">Zurück</string>
     <string name="style_theme">Design von „%1$s“</string>
@@ -272,4 +267,24 @@
     <string name="motion_note">Gilt, wenn du einen Bereich im Menü wählst. Ein Wischen über die untere Leiste bewegt die Seiten immer mit dem Finger.</string>
     <string name="system_about">Über</string>
     <string name="keyboard_feel">Bedienung</string>
+    <string name="schedule_title">Bereichs-Zeitplan</string>
+    <string name="schedule_off">Aus</string>
+    <string name="schedule_note">Nach einer Pause ohne Berührung des Launchers kehrt der Startbildschirm an den gewählten Tagen und Stunden zum gewählten Bereich zurück.</string>
+    <string name="schedule_enabled">Zu einem Bereich zurückkehren</string>
+    <string name="schedule_space">Bereich</string>
+    <string name="schedule_from">Von</string>
+    <string name="schedule_to">Bis</string>
+    <string name="schedule_days">Tage</string>
+    <string name="schedule_idle">Zurück nach</string>
+    <string name="schedule_idle_value">%1$d Min.</string>
+    <string name="schedule_dates">Daten</string>
+    <string name="schedule_dates_limit">Nur zwischen diesen Daten</string>
+    <string name="privacy_gesture_memory">Gestenspeicher</string>
+    <string name="privacy_launch_memory">Startspeicher</string>
+    <string name="privacy_delete_gestures">Gestenspeicher löschen</string>
+    <string name="privacy_delete_launches">Startspeicher löschen</string>
+    <string name="launch_total">Starts</string>
+    <string name="launch_busiest">Am häufigsten</string>
+    <string name="launch_busiest_none">Noch unbekannt</string>
+    <string name="launch_by_space">Nach Bereich</string>
 </resources>

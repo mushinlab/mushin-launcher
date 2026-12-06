@@ -15,8 +15,6 @@
     <string name="learn_hints">Petunjuk belajar</string>
     <string name="learn_hints_note">Jika launcher beberapa kali berturut-turut tidak mengenali gambar di layar utama, kartu di atas menawarkan untuk mengajarkan bentuk itu.</string>
     <string name="privacy_delete_memory">Hapus memori</string>
-    <string name="privacy_delete_memory_note">Menghapus riwayat pembukaan dan gestur yang dipelajari. Ruang, setelan, dan latar tetap ada.</string>
-    <string name="privacy_delete_memory_confirm">Hapus riwayat pembukaan dan semua gestur yang dipelajari? Pencarian, saran, dan gambar akan belajar lagi.</string>
     <string name="privacy_data">Data tersimpan</string>
     <string name="settings_press">Animasi sentuh</string>
     <string name="settings_apps">Tersembunyi &amp; diganti nama</string>
@@ -151,7 +149,6 @@
     <string name="memory_gestures_none">Belum ada. Gestur diingat saat Anda membuka aplikasi setelah memperbaiki gambar atau memilih dari saran.</string>
     <string name="memory_forget_gestures">Lupakan semua gestur</string>
     <string name="memory_forget_gestures_confirm">Lupakan semua gestur yang dipelajari? Pengenalan kembali ke keadaan awal.</string>
-    <string name="memory_usage">Frekuensi pembukaan</string>
     <string name="memory_usage_note">Hasil pencarian diurutkan berdasarkan ini.</string>
     <string name="memory_usage_none">Masih kosong.</string>
     <string name="memory_erase">Hapus</string>
@@ -171,8 +168,6 @@
     <string name="weight_light">Tipis</string>
     <string name="weight_regular">Reguler</string>
     <string name="weight_medium">Sedang</string>
-    <string name="memory_usefulness">Kegunaan di “%1$s”</string>
-    <string name="memory_usefulness_note">Skor 1 sampai 100: seberapa sering dan seberapa baru Anda membuka aplikasi di ruang ini. Jika aplikasi yang tidak ada di layar utama punya skor jauh lebih tinggi daripada yang ada, tanda “?” dengan saran muncul di pojok kanan bawah.</string>
     <string name="home_clock_note">Ketuk jam untuk membuka aplikasi Jam. Jam adalah slot panel widget: seret atau hapus seperti widget lainnya.</string>
     <string name="settings_back">Kembali</string>
     <string name="style_theme">Tema “%1$s”</string>
@@ -271,4 +266,24 @@
     <string name="motion_note">Dipakai saat Anda memilih ruang di menu. Geser di bilah bawah selalu menggerakkan halaman mengikuti jari.</string>
     <string name="system_about">Tentang</string>
     <string name="keyboard_feel">Rasa</string>
+    <string name="schedule_title">Jadwal ruang</string>
+    <string name="schedule_off">Mati</string>
+    <string name="schedule_note">Setelah jeda tanpa menyentuh launcher, layar utama kembali ke ruang pilihan pada hari dan jam pilihan.</string>
+    <string name="schedule_enabled">Kembali ke ruang</string>
+    <string name="schedule_space">Ruang</string>
+    <string name="schedule_from">Dari</string>
+    <string name="schedule_to">Sampai</string>
+    <string name="schedule_days">Hari</string>
+    <string name="schedule_idle">Kembali setelah</string>
+    <string name="schedule_idle_value">%1$d mnt</string>
+    <string name="schedule_dates">Tanggal</string>
+    <string name="schedule_dates_limit">Hanya di antara tanggal</string>
+    <string name="privacy_gesture_memory">Memori gestur</string>
+    <string name="privacy_launch_memory">Memori peluncuran</string>
+    <string name="privacy_delete_gestures">Hapus memori gestur</string>
+    <string name="privacy_delete_launches">Hapus memori peluncuran</string>
+    <string name="launch_total">Peluncuran</string>
+    <string name="launch_busiest">Paling sering</string>
+    <string name="launch_busiest_none">Belum diketahui</string>
+    <string name="launch_by_space">Per ruang</string>
 </resources>

@@ -21,6 +21,7 @@ import com.mushinlab.launcher.core.model.IconMode
 import com.mushinlab.launcher.core.model.KeyboardFit
 import com.mushinlab.launcher.core.model.KeyboardLanguages
 import com.mushinlab.launcher.core.model.LauncherSettings
+import com.mushinlab.launcher.core.model.SpaceSchedule
 import com.mushinlab.launcher.core.model.StrokeWidth
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -123,6 +124,7 @@ class SettingsRepository(
         internal val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         internal val GESTURE_INPUT = booleanPreferencesKey("gesture_input")
         internal val LEARN_HINTS = booleanPreferencesKey("learn_hints")
+        internal val SPACE_SCHEDULE = stringPreferencesKey("space_schedule")
 
         internal fun decode(prefs: Preferences, defaultLayouts: List<String>): LauncherSettings {
             val defaults = LauncherSettings()
@@ -166,6 +168,7 @@ class SettingsRepository(
                 spaceTransition = enumOr(prefs[SPACE_TRANSITION], defaults.spaceTransition),
                 gestureInput = prefs.valueOr(GESTURE_INPUT, defaults.gestureInput),
                 learnHints = prefs.valueOr(LEARN_HINTS, defaults.learnHints),
+                spaceSchedule = SpaceSchedule.decode(prefs[SPACE_SCHEDULE]),
             )
         }
 
@@ -205,6 +208,7 @@ class SettingsRepository(
             prefs[SPACE_TRANSITION] = settings.spaceTransition.name
             prefs[GESTURE_INPUT] = settings.gestureInput
             prefs[LEARN_HINTS] = settings.learnHints
+            prefs[SPACE_SCHEDULE] = SpaceSchedule.encode(settings.spaceSchedule)
         }
 
         private fun <T> Preferences.valueOr(key: Preferences.Key<T>, default: T): T = this[key] ?: default

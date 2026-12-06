@@ -113,6 +113,27 @@ fun TextInputDialog(
 }
 
 @Composable
+internal fun ChoiceDialog(
+    title: String,
+    confirm: String,
+    confirmEnabled: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    DialogFrame(onDismiss) {
+        BasicText(title, style = MushinType.style(17.sp, LocalMushinColors.current.textPrimary, FontWeight.Medium))
+        Spacer(Modifier.height(8.dp))
+        content()
+        Spacer(Modifier.height(16.dp))
+        DialogButtons(
+            listOf(stringResource(R.string.settings_cancel) to onDismiss, confirm to onConfirm),
+            confirmEnabled,
+        )
+    }
+}
+
+@Composable
 private fun DialogFrame(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val colors = LocalMushinColors.current
     Box(
@@ -139,7 +160,7 @@ private fun DialogFrame(onDismiss: () -> Unit, content: @Composable ColumnScope.
 }
 
 @Composable
-private fun DialogButtons(buttons: List<Pair<String, () -> Unit>>) {
+private fun DialogButtons(buttons: List<Pair<String, () -> Unit>>, confirmEnabled: Boolean = true) {
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
@@ -150,6 +171,7 @@ private fun DialogButtons(buttons: List<Pair<String, () -> Unit>>) {
                 label,
                 "dialog_button_$index",
                 primary = index == buttons.lastIndex,
+                enabled = confirmEnabled || index != buttons.lastIndex,
                 onClick = action,
             )
         }

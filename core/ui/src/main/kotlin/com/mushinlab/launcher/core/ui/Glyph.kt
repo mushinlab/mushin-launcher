@@ -6,15 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -44,12 +40,6 @@ enum class Glyph(@param:DrawableRes val res: Int) {
     TEXT(R.drawable.ic_text),
     WIDGETS(R.drawable.ic_widgets),
 }
-
-/**
- * True where icons lie over a background image: [GlyphImage] then draws a soft blurred halo behind each icon in a
- * colour that contrasts with its tint, so a bare icon stays readable over any picture (ADR-0074).
- */
-val LocalGlyphHalo = staticCompositionLocalOf { false }
 
 /**
  * A 48 dp icon button tinted with [tint], without a container or outline (ADR-0074); [description] is read by
@@ -87,21 +77,16 @@ fun GlyphButton(
     }
 }
 
-/** [glyph] at [size] in [tint], with the [LocalGlyphHalo] halo behind it over a background image. */
+/** [glyph] at [size] in [tint], without a shadow or halo (ADR-0083). */
 @Composable
 fun GlyphImage(glyph: Glyph, tint: Color, size: Dp, modifier: Modifier = Modifier) {
-    val painter = painterResource(glyph.res)
     Box(modifier, contentAlignment = Alignment.Center) {
-        if (LocalGlyphHalo.current) {
-            val halo = if (tint.luminance() > HALO_SWITCH) Color.Black else Color.White
-            Image(
-                painter,
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(halo.copy(alpha = HALO_ALPHA)),
-                modifier = Modifier.size(size).blur(HALO_BLUR, BlurredEdgeTreatment.Unbounded),
-            )
-        }
-        Image(painter, contentDescription = null, colorFilter = ColorFilter.tint(tint), modifier = Modifier.size(size))
+        Image(
+            painterResource(glyph.res),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(tint),
+            modifier = Modifier.size(size),
+        )
     }
 }
 
@@ -112,6 +97,3 @@ object GlyphWrapper {
 }
 
 private const val PRESSED_ALPHA = 0.08f
-private const val HALO_SWITCH = 0.5f
-private const val HALO_ALPHA = 0.7f
-private val HALO_BLUR = 3.dp

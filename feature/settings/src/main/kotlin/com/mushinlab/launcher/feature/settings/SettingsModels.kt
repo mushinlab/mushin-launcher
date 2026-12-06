@@ -58,6 +58,16 @@ sealed interface SettingsRoute {
 
     data object System : SettingsRoute
 
+    data object SpaceSchedule : SettingsRoute
+
+    data object Privacy : SettingsRoute
+
+    data object GestureMemory : SettingsRoute
+
+    data object LaunchMemory : SettingsRoute
+
+    data class LaunchApp(val key: AppKey) : SettingsRoute
+
     data class MemoryApp(val key: AppKey, val sketch: Boolean = false) : SettingsRoute
 
     data object MemoryPickApp : SettingsRoute
@@ -190,10 +200,16 @@ data class LearnedApp(
 )
 
 @Immutable
-data class UsageRow(val key: AppKey, val label: String, val launches: Int)
+data class SpaceLaunches(val name: String, val launches: Int)
 
 @Immutable
-data class ScoreRow(val key: AppKey, val label: String, val score: Int)
+data class UsageRow(
+    val key: AppKey,
+    val label: String,
+    val launches: Int,
+    val spaces: ImmutableList<SpaceLaunches> = persistentListOf(),
+    val busiestHour: Int? = null,
+)
 
 @Immutable
 data class SettingsUiState(
@@ -210,7 +226,6 @@ data class SettingsUiState(
     val versionName: String = "",
     val learned: ImmutableList<LearnedApp> = persistentListOf(),
     val usage: ImmutableList<UsageRow> = persistentListOf(),
-    val usefulness: ImmutableList<ScoreRow> = persistentListOf(),
     val backgroundSource: BackgroundSource? = null,
     val appLanguage: String? = null,
 ) {

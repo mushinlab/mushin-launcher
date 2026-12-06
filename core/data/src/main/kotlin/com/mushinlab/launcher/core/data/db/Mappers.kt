@@ -5,6 +5,7 @@ import com.mushinlab.launcher.core.model.AppOverride
 import com.mushinlab.launcher.core.model.AppUsage
 import com.mushinlab.launcher.core.model.GestureAction
 import com.mushinlab.launcher.core.model.GestureBinding
+import com.mushinlab.launcher.core.model.LaunchHours
 import com.mushinlab.launcher.core.model.LearnedGesture
 import com.mushinlab.launcher.core.model.Palette
 import com.mushinlab.launcher.core.model.PalettePreset
@@ -65,6 +66,7 @@ internal fun AppUsageEntity.toModel(): AppUsage = AppUsage(
     launchCount = launchCount,
     lastLaunchedAt = lastLaunchedAt,
     decayedScore = decayedScore,
+    hours = LaunchHours.decode(launchHours),
 )
 
 internal fun SpaceUsageEntity.toModel(): SpaceUsage = SpaceUsage(

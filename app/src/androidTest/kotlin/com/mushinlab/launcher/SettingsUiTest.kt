@@ -115,16 +115,16 @@ class SettingsUiTest : LauncherUiTestBase() {
     }
 
     @Test
-    fun AC_70_2_systemHoldsPrivacyWithStoredDataFolded() {
+    fun AC_84_4_systemOpensPrivacyOnItsOwnPageAndListsStoredData() {
         rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.System) }
-        rule.onNodeWithTag("nav_privacy").assertDoesNotExist()
-        rule.onNodeWithTag("privacy_delete_memory").performScrollTo().assertIsDisplayed()
-        val history = rule.activity.getString(SettingsR.string.memory_usage)
-        rule.onNodeWithText(history).assertDoesNotExist()
-        rule.onNodeWithTag("privacy_data").performScrollTo().performClick()
-        rule.waitUntil(5_000) {
-            runCatching { rule.onNodeWithText(history).assertExists() }.isSuccess
+        rule.onNodeWithTag("privacy_text").assertDoesNotExist()
+        val order = listOf("nav_schedule", "nav_privacy", "nav_gesture_memory", "nav_launch_memory")
+        val tops = (order + "privacy_delete_memory").map {
+            rule.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot.top
         }
+        assertThat(tops).isInStrictOrder()
+        rule.onNodeWithTag("nav_privacy").performScrollTo().performClick()
+        rule.onNodeWithTag("privacy_text").assertIsDisplayed()
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.mushinlab.launcher
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toArgb
@@ -13,9 +14,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.mushinlab.launcher.core.model.CropRect
+import com.mushinlab.launcher.core.model.HostedWidget
 import com.mushinlab.launcher.core.ui.MushinColors
 import com.mushinlab.launcher.feature.settings.SettingsRoute
 import kotlin.math.abs
@@ -97,6 +100,55 @@ class BackgroundUiTest : LauncherUiTestBase() {
         assertThat(abs(Color.green(nearStroke) - Color.green(tile))).isAtMost(TOLERANCE)
         assertThat(abs(Color.blue(nearStroke) - Color.blue(tile))).isAtMost(TOLERANCE)
     }
+
+    @Test
+    fun AC_83_1_theDoneCheckInEditModeHasNoHaloOverTheImage() {
+        seedRedBackground()
+        rule.waitUntil(5_000) { runCatching { rule.onNodeWithTag("home_background").assertIsDisplayed() }.isSuccess }
+        rule.onNodeWithTag("home_edit").performClick()
+        rule.waitForIdle()
+        val image = rule.onNodeWithTag("home_edit").captureToImage().asAndroidBitmap()
+        val dp = rule.activity.resources.displayMetrics.density
+        val corner = image.getPixel((2 * dp).roundToInt(), (2 * dp).roundToInt())
+        val nearStroke = image.getPixel(
+            (image.width / 2 - HALO_PROBE * dp).roundToInt(),
+            (image.height / 2 - HALO_PROBE * dp).roundToInt(),
+        )
+        assertThat(distance(nearStroke, corner)).isAtMost(TOLERANCE)
+    }
+
+    @Test
+    fun AC_83_4_draggingAWidgetShowsBareGridDotsAndAlmostHidesTheList() {
+        runBlocking { container.looks.setBackgroundLook(normalId, brightness = 0f, blur = 0f, rowAlpha = 1f) }
+        seedRedBackground()
+        rule.waitUntil(5_000) { runCatching { rule.onNodeWithTag("home_background").assertIsDisplayed() }.isSuccess }
+        rule.onNodeWithTag("home_edit").performClick()
+        rule.waitForIdle()
+        val dp = rule.activity.resources.displayMetrics.density
+        val home = rule.onNodeWithTag("home").fetchSemanticsNode().boundsInRoot
+        val row = rule.onNodeWithTag("row_2").fetchSemanticsNode().boundsInRoot
+        fun pixel(image: Bitmap, x: Float, y: Float) =
+            image.getPixel((x - home.left).roundToInt(), (y - home.top).roundToInt())
+        fun rowContrast(image: Bitmap) =
+            distance(pixel(image, row.left + 20 * dp, row.center.y), pixel(image, row.left + 4 * dp, row.center.y))
+        val shown = rowContrast(rule.onNodeWithTag("home").captureToImage().asAndroidBitmap())
+        val clock = rule.onNodeWithTag("widget_${HostedWidget.CLOCK_ID}")
+        clock.performTouchInput {
+            down(Offset(width * 0.2f, centerY))
+            moveBy(Offset(0f, viewConfiguration.touchSlop + 2f))
+        }
+        rule.waitForIdle()
+        val spare = rule.onNodeWithTag("widget_spare_rows").fetchSemanticsNode().boundsInRoot
+        val image = rule.onNodeWithTag("home").captureToImage().asAndroidBitmap()
+        assertThat(rowContrast(image)).isLessThan(shown / 10)
+        val underGrid = pixel(image, spare.left + 2 * dp, spare.bottom - 2 * dp)
+        val bare = pixel(image, home.left + 2 * dp, spare.bottom - 2 * dp)
+        assertThat(distance(underGrid, bare)).isAtMost(BARE_TOLERANCE)
+        clock.performTouchInput { cancel() }
+    }
+
+    private fun distance(a: Int, b: Int): Int =
+        abs(Color.red(a) - Color.red(b)) + abs(Color.green(a) - Color.green(b)) + abs(Color.blue(a) - Color.blue(b))
 
     @Test
     fun homeRowsFollowTheRowOpacityOfTheSpace() {
@@ -335,6 +387,7 @@ class BackgroundUiTest : LauncherUiTestBase() {
         const val TOLERANCE = 12
         const val TILE_INSIDE = 20f
         const val HALO_PROBE = 2.5f
+        const val BARE_TOLERANCE = 48
         const val WAIT_FRAMES = 300
         const val FRAME_MS = 16L
         const val FADE_DONE_MS = 1_000L

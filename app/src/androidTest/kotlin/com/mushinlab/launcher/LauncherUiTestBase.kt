@@ -2,6 +2,7 @@ package com.mushinlab.launcher
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -156,5 +157,18 @@ abstract class LauncherUiTestBase {
 
     protected companion object {
         const val STEPS = 6
+    }
+
+    protected fun dragWidgetToTrash(id: Int) {
+        val widget = rule.onNodeWithTag("widget_$id")
+        widget.performTouchInput {
+            down(Offset(width * 0.2f, centerY))
+            moveBy(Offset(0f, -(viewConfiguration.touchSlop + 2f)))
+        }
+        val trash = rule.onNodeWithTag("widget_trash").fetchSemanticsNode().boundsInRoot
+        val center = widget.fetchSemanticsNode().boundsInRoot.center.y
+        widget.performTouchInput { moveBy(Offset(0f, trash.top - center)) }
+        rule.onNodeWithTag("widget_trash").assertIsSelected()
+        widget.performTouchInput { up() }
     }
 }

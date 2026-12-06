@@ -36,12 +36,16 @@ data class AppOverride(
     val updatedAt: Long,
 )
 
-/** Launch statistics of an app across all spaces; [decayedScore] is a launch count decayed by [UsageDecay]. */
+/**
+ * Launch statistics of an app across all spaces; [decayedScore] is a launch count decayed by [UsageDecay] and
+ * [hours] the launches per local hour of the day ([LaunchHours]).
+ */
 data class AppUsage(
     val key: AppKey,
     val launchCount: Int,
     val lastLaunchedAt: Long,
     val decayedScore: Double,
+    val hours: List<Int> = emptyList(),
 )
 
 /** An app launched from search, listed in the search recents of a space. */

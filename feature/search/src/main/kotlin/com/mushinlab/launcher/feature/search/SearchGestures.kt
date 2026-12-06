@@ -26,7 +26,10 @@ class SearchGestures internal constructor(
         drawings += Drawing(path, GestureSample(result.path, shape))
         if (drawings.size > 1) corrected = true
         val words = result.words
+        val typed = result.typed
         when {
+            typed != null -> onWord(typed)
+
             words.size == 1 -> onWord(words.single().text)
 
             words.isNotEmpty() -> {
@@ -34,7 +37,7 @@ class SearchGestures internal constructor(
                 onWords(words.map { it.key })
             }
         }
-        return words.isNotEmpty()
+        return words.isNotEmpty() || typed != null
     }
 
     fun toLearn(key: AppKey): List<GestureSample> {

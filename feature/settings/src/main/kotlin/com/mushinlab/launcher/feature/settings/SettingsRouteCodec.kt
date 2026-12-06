@@ -21,32 +21,34 @@ object SettingsRouteCodec {
         SettingsRoute.PickHiddenApp,
         SettingsRoute.PickRenamedApp,
         SettingsRoute.System,
+        SettingsRoute.SpaceSchedule,
+        SettingsRoute.Privacy,
+        SettingsRoute.GestureMemory,
+        SettingsRoute.LaunchMemory,
         SettingsRoute.MemoryPickApp,
         SettingsRoute.Tips,
     ).associateBy { it.toString() }
 
     fun encode(route: SettingsRoute): String = when (route) {
         is SettingsRoute.SpaceEditor -> join("SpaceEditor", route.spaceId)
-
         is SettingsRoute.PickApps -> join("PickApps", route.spaceId)
-
         is SettingsRoute.BackgroundEditor -> join("BackgroundEditor", route.spaceId)
-
         is SettingsRoute.BackgroundPicker -> join("BackgroundPicker", route.spaceId)
-
         is SettingsRoute.BackgroundFolder -> join("BackgroundFolder", route.spaceId, route.folder.name)
-
         is SettingsRoute.PickGestureApp -> join("PickGestureApp", route.direction.name)
+        is SettingsRoute.MemoryApp, is SettingsRoute.LaunchApp -> encodeApp(route)
+        is SettingsRoute.Tip -> join("Tip", route.id)
+        is SettingsRoute.HomeFolder -> join("HomeFolder", route.folderId)
+        is SettingsRoute.PickFolderApps -> join("PickFolderApps", route.folderId)
+        else -> route.toString()
+    }
 
+    private fun encodeApp(route: SettingsRoute): String = when (route) {
         is SettingsRoute.MemoryApp -> with(route.key) {
             join("MemoryApp", packageName, activityName, userSerial, route.sketch)
         }
 
-        is SettingsRoute.Tip -> join("Tip", route.id)
-
-        is SettingsRoute.HomeFolder -> join("HomeFolder", route.folderId)
-
-        is SettingsRoute.PickFolderApps -> join("PickFolderApps", route.folderId)
+        is SettingsRoute.LaunchApp -> with(route.key) { join("LaunchApp", packageName, activityName, userSerial) }
 
         else -> route.toString()
     }
@@ -72,6 +74,10 @@ object SettingsRouteCodec {
         "MemoryApp" -> SettingsRoute.MemoryApp(
             AppKey(parts[PACKAGE_PART], parts[ACTIVITY_PART], parts[USER_PART].toLong()),
             parts[SKETCH_PART].toBooleanStrict(),
+        )
+
+        "LaunchApp" -> SettingsRoute.LaunchApp(
+            AppKey(parts[PACKAGE_PART], parts[ACTIVITY_PART], parts[USER_PART].toLong()),
         )
 
         "Tip" -> Tip.byId(parts[1])?.let { SettingsRoute.Tip(it.id) }

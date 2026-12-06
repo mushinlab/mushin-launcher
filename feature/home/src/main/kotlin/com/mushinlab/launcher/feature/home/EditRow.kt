@@ -40,7 +40,7 @@ import com.mushinlab.launcher.feature.home.gesture.RowRegistry
 @Composable
 internal fun EditRow(
     modifier: Modifier,
-    handle: Modifier,
+    reorder: Modifier,
     index: Int,
     count: Int,
     row: HomeRow,
@@ -63,11 +63,12 @@ internal fun EditRow(
                 .fillMaxSize()
                 .homeTile(rowStyle.color(index), index, count, swipe.offsetOf(row.key))
                 .swipeToReveal(row.key, swipe)
+                .then(reorder)
                 .padding(horizontal = TILE_MARGIN),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                handle.fillMaxHeight().width(CONTROL_SIZE).testTag("row_drag_$index"),
+                Modifier.fillMaxHeight().width(REORDER_HANDLE).testTag("row_drag_$index"),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(

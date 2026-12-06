@@ -17,8 +17,12 @@ data class GesturePoint(val x: Float, val y: Float, val repeat: Boolean = false)
 /** A drawable name: [latin] is its a-z key sequence, [text] the name as shown, [key] the app it opens. */
 data class GestureWord(val latin: String, val text: String, val key: AppKey)
 
-/** Decoding result: [path] is the keys the drawing passed over, [words] the candidates, best first. */
-data class GestureResult(val path: String, val words: List<GestureWord>)
+/**
+ * Decoding result: [path] is the keys the drawing passed over, [words] the candidates, best first. [typed] is set
+ * instead of [words] when the drawing matches the start of a name clearly better than any whole name: the letters
+ * to search for as if they were typed (ADR-0085).
+ */
+data class GestureResult(val path: String, val words: List<GestureWord>, val typed: String? = null)
 
 /**
  * Decodes a drawing on the keyboard into app names (gesture typing). [keys] maps each letter to its key center.
@@ -64,7 +68,9 @@ class GestureDecoder(
      * Candidate words for a drawing, at most one per app, best first.
      *
      * Words within [suggestMargin] of the best score (and under an absolute cap) are kept. [learned] drawings
-     * similar to this one improve the score of their app. Returns null when fewer than two distinct keys are touched.
+     * similar to this one improve the score of their app. When the start of a name (two letters or more) fits the
+     * drawing better than every whole name by more than [TYPED_MARGIN], the result carries those letters in
+     * [GestureResult.typed] and no words. Returns null when fewer than two distinct keys are touched.
      */
     fun decode(
         path: List<GesturePoint>,
@@ -82,8 +88,15 @@ class GestureDecoder(
             .groupBy { it.first.key }
             .map { (_, scored) -> scored.minBy { it.second } }
             .sortedBy { it.second }
-        val limit = minOf((candidates.firstOrNull()?.second ?: MAX_SCORE) + suggestMargin, MAX_SCORE)
-        return GestureResult(drawn, candidates.takeWhile { it.second <= limit }.map { it.first })
+        val best = candidates.firstOrNull()?.second
+        val typed = prefixesOf(vocabulary, keys.keys)
+            .map { prefix -> prefix to score(sampled, repeats, prefix) }
+            .filter { it.second <= MAX_SCORE }
+            .minByOrNull { it.second }
+            ?.takeIf { (_, score) -> best == null || score + TYPED_MARGIN < best }
+        val limit = minOf((best ?: MAX_SCORE) + suggestMargin, MAX_SCORE)
+        val words = if (typed == null) candidates.takeWhile { it.second <= limit }.map { it.first } else emptyList()
+        return GestureResult(drawn, words, typed?.first)
     }
 
     /** Score of [path] against one [word], or null when either is too short or a letter has no key. */
@@ -152,5 +165,13 @@ class GestureDecoder(
         const val EXTRA_DWELL_PENALTY = 0.5f
         const val MAX_SCORE = 2f
         const val LEARN_BONUS = 1.5
+        const val TYPED_MARGIN = 0.5f
     }
 }
+
+private fun prefixesOf(vocabulary: List<GestureWord>, letters: Set<Char>): Sequence<String> = vocabulary.asSequence()
+    .flatMap { word -> (MIN_TYPED until word.latin.length).asSequence().map { word.latin.take(it) } }
+    .filter { prefix -> prefix.all { it in letters } }
+    .distinct()
+
+private const val MIN_TYPED = 2

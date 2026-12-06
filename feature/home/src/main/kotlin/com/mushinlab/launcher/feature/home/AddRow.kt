@@ -43,7 +43,7 @@ internal fun AddRow(
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val tint = LocalMushinColors.current.textSecondary
+        val tint = LocalMushinColors.current.textPrimary
         GlyphButton(
             Glyph.FOLDER_ADD,
             stringResource(R.string.home_add_folder),

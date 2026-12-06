@@ -4,6 +4,8 @@ import android.content.IntentFilter
 import android.database.sqlite.SQLiteDatabase
 import android.provider.AlarmClock
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -307,6 +309,58 @@ class HomeUiTest : LauncherUiTestBase() {
     }
 
     @Test
+    fun AC_83_3_holdingARowAnywhereInEditModeLiftsItForReordering() {
+        val (first, second, third) = spaceItems()
+        rule.onNodeWithTag("home_edit").performClick()
+        rule.waitForIdle()
+        val row = rule.onNodeWithTag("row_0").fetchSemanticsNode().boundsInRoot
+        rule.onNodeWithTag("row_0").performTouchInput {
+            down(Offset(width * 0.5f, centerY))
+            moveBy(Offset(1f, 1f), 50)
+            moveBy(Offset(-1f, 0f), viewConfiguration.longPressTimeoutMillis + 100)
+            repeat(4) { moveBy(Offset(0f, row.height * 0.55f)) }
+            up()
+        }
+        rule.waitUntil(5_000) { spaceItems() == listOf(second, third, first) }
+        assertThat(rule.activity.launcher.navigator.overlay).isEqualTo(Overlay.None)
+    }
+
+    @Test
+    fun AC_83_3_aQuickMoveOnARowWithoutHoldingDoesNotReorder() {
+        val items = spaceItems()
+        rule.onNodeWithTag("home_edit").performClick()
+        rule.waitForIdle()
+        val row = rule.onNodeWithTag("row_0").fetchSemanticsNode().boundsInRoot
+        rule.onNodeWithTag("row_0").performTouchInput {
+            down(Offset(width * 0.5f, centerY))
+            repeat(4) { moveBy(Offset(0f, row.height * 0.55f)) }
+            up()
+        }
+        rule.waitForIdle()
+        assertThat(spaceItems()).isEqualTo(items)
+    }
+
+    @Test
+    fun AC_83_2_addFolderAndAddAppIconsUseThePrimaryTextColour() {
+        rule.onNodeWithTag("home_edit").performClick()
+        rule.waitForIdle()
+        val space = container.spaces.spaces.value.first { it.id == normalId }
+        val primary = MushinColors.from(space.palette).textPrimary.copy(alpha = 1f).toArgb()
+        listOf("home_add_folder", "home_add_app").forEach { tag ->
+            val image = rule.onNodeWithTag(tag).captureToImage().asAndroidBitmap()
+            val pixels = IntArray(image.width * image.height).also {
+                image.getPixels(it, 0, image.width, 0, 0, image.width, image.height)
+            }
+            assertThat(pixels.minOf { colourDistance(it, primary) }).isAtMost(PRIMARY_TOLERANCE)
+        }
+    }
+
+    private fun colourDistance(a: Int, b: Int): Int =
+        abs(android.graphics.Color.red(a) - android.graphics.Color.red(b)) +
+            abs(android.graphics.Color.green(a) - android.graphics.Color.green(b)) +
+            abs(android.graphics.Color.blue(a) - android.graphics.Color.blue(b))
+
+    @Test
     fun AC_37_1_tappingOrHoldingARowInEditModeDoesNothing() {
         val items = spaceItems()
         rule.onNodeWithTag("home_edit").performClick()
@@ -588,7 +642,7 @@ class HomeUiTest : LauncherUiTestBase() {
         assertThat(clockHeight()).isGreaterThan(small)
         runBlocking { container.settings.update { it.copy(clockSize = ClockSize.M) } }
         rule.onNodeWithTag("home_edit").performClick()
-        rule.onNodeWithTag("tile_remove_${com.mushinlab.launcher.core.model.HostedWidget.CLOCK_ID}").performClick()
+        dragWidgetToTrash(com.mushinlab.launcher.core.model.HostedWidget.CLOCK_ID)
         rule.waitUntil(5_000) { rule.activity.launcher.home.value.widgetPanels.top.widgets.isEmpty() }
         rule.onNodeWithTag("clock").assertDoesNotExist()
         rule.onNodeWithTag("add_widget").assertIsDisplayed()
@@ -778,3 +832,4 @@ private const val SWITCH_FRAMES = 300
 private const val FRAME_MS = 16L
 private const val HINT_OUT_MS = 800L
 private const val HINT_DONE_MS = 1_500L
+private const val PRIMARY_TOLERANCE = 6

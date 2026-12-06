@@ -84,7 +84,6 @@ import com.mushinlab.launcher.core.ui.AppIcon
 import com.mushinlab.launcher.core.ui.BackgroundLook
 import com.mushinlab.launcher.core.ui.Glyph
 import com.mushinlab.launcher.core.ui.GlyphButton
-import com.mushinlab.launcher.core.ui.LocalGlyphHalo
 import com.mushinlab.launcher.core.ui.LocalMushinColors
 import com.mushinlab.launcher.core.ui.Motion
 import com.mushinlab.launcher.core.ui.MushinType
@@ -215,7 +214,7 @@ fun HomeScreen(
             },
     ) {
         BackgroundImage(background, state, Modifier.matchParentSize())
-        CompositionLocalProvider(LocalClockBackdrop provides backdrop, LocalGlyphHalo provides (background != null)) {
+        CompositionLocalProvider(LocalClockBackdrop provides backdrop) {
             HomeColumn(
                 state,
                 minute,
@@ -227,11 +226,7 @@ fun HomeScreen(
                 widgets,
             )
         }
-        if (editToggle) {
-            CompositionLocalProvider(LocalGlyphHalo provides (background != null)) {
-                EditToggle(editing, registry, actions, Modifier.align(Alignment.BottomEnd))
-            }
-        }
+        if (editToggle) EditToggle(editing, registry, actions, Modifier.align(Alignment.BottomEnd))
         TraceLayer(trace)
     }
 }
@@ -312,39 +307,37 @@ internal fun FavoritesList(
         val scrolls =
             rowStyle.height * visible.size > minOf(rowStyle.height * editing.rowsInView(visible.size), viewport)
         LaunchedEffect(visible.size) { registry.retainBelow(visible.size) }
-        CompositionLocalProvider(LocalGlyphHalo provides false) {
-            Column(verticalArrangement = Arrangement.Top) {
-                ScrollingRows(
-                    visible.size,
+        Column(verticalArrangement = Arrangement.Top) {
+            ScrollingRows(
+                visible.size,
+                rowStyle,
+                editing,
+                registry,
+                availableHeight - if (editing.editing) rowStyle.height else 0.dp,
+            ) {
+                HomeRows(
+                    visible,
+                    state,
+                    RowEdits(reorder, swipe, editing.editing),
                     rowStyle,
-                    editing,
                     registry,
-                    availableHeight - if (editing.editing) rowStyle.height else 0.dp,
-                ) {
-                    HomeRows(
-                        visible,
-                        state,
-                        RowEdits(reorder, swipe, editing.editing),
-                        rowStyle,
-                        registry,
-                        pressedRow,
-                        scrolls,
-                        actions,
-                    )
-                }
-                AnimatedVisibility(
-                    visible = (editing.editing || state.rows.isEmpty()) && state.rows.size < capacity,
-                    enter = fadeIn(tween(Motion.TRANSITION_MS)),
-                    exit = fadeOut(tween(Motion.TRANSITION_MS)),
-                ) {
-                    AddRow(
-                        rowStyle,
-                        rowStyle.color(visible.size),
-                        registry,
-                        onAddFolder = { actions.value.onAddFolder() },
-                        onAddApp = { actions.value.onAddApps() },
-                    )
-                }
+                    pressedRow,
+                    scrolls,
+                    actions,
+                )
+            }
+            AnimatedVisibility(
+                visible = (editing.editing || state.rows.isEmpty()) && state.rows.size < capacity,
+                enter = fadeIn(tween(Motion.TRANSITION_MS)),
+                exit = fadeOut(tween(Motion.TRANSITION_MS)),
+            ) {
+                AddRow(
+                    rowStyle,
+                    rowStyle.color(visible.size),
+                    registry,
+                    onAddFolder = { actions.value.onAddFolder() },
+                    onAddApp = { actions.value.onAddApps() },
+                )
             }
         }
     }
@@ -373,7 +366,7 @@ private fun HomeRows(
                 }
                 EditRow(
                     Modifier.reorderableRow(move, edits.reorder, remove, actions.value::onMoveRow),
-                    Modifier.reorderHandle(move, edits.reorder, actions.value::onMoveRow),
+                    Modifier.reorderDrag(move, edits.reorder, actions.value::onMoveRow),
                     index,
                     visible.size,
                     row,

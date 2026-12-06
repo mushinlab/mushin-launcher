@@ -8,10 +8,13 @@ import com.mushinlab.launcher.core.data.repo.PackageDataCleaner
 import com.mushinlab.launcher.core.data.repo.SpaceRepository
 import com.mushinlab.launcher.core.model.AppKey
 import com.mushinlab.launcher.core.model.GestureAction
+import com.mushinlab.launcher.core.model.LaunchHours
 import com.mushinlab.launcher.core.model.OverrideLimits
 import com.mushinlab.launcher.core.model.SpaceLimits
 import com.mushinlab.launcher.core.model.SpaceType
 import com.mushinlab.launcher.core.model.SwipeDirection
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.math.exp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -119,6 +122,18 @@ class HistoryAndOverridesTest {
         history.recordLaunch(slack, null, fromSearch = false)
         val usage = history.usage.first { it[slack]?.launchCount == 2 }[slack]
         assertThat(usage?.decayedScore).isWithin(1e-9).of(exp(-1.0) + 1.0)
+    }
+
+    @Test
+    fun AC_84_6_everyLaunchIsCountedAtItsLocalHour() = runTest {
+        val history = HistoryRepository(rule.db, backgroundScope, rule.clock) { ZoneOffset.UTC }
+        rule.now = 1_800_000_000_000L
+        history.recordLaunch(slack, null, fromSearch = false)
+        history.recordLaunch(slack, null, fromSearch = false)
+        val hour = Instant.ofEpochMilli(rule.now).atZone(ZoneOffset.UTC).hour
+        val usage = history.usage.first { it[slack]?.launchCount == 2 }.getValue(slack)
+        assertThat(usage.hours[hour]).isEqualTo(2)
+        assertThat(LaunchHours.busiest(usage.hours)).isEqualTo(hour)
     }
 
     @Test

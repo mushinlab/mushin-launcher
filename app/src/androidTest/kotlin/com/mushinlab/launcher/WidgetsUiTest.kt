@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -50,7 +51,7 @@ class WidgetsUiTest : LauncherUiTestBase() {
         val button = rule.onNodeWithTag("add_widget").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         val clock = rule.onNodeWithTag("widget_${HostedWidget.CLOCK_ID}").fetchSemanticsNode().boundsInRoot
         assertThat(button.bottom).isAtMost(clock.top)
-        rule.onNodeWithTag("tile_remove_${HostedWidget.CLOCK_ID}").performClick()
+        dragWidgetToTrash(HostedWidget.CLOCK_ID)
         rule.waitUntil(5_000) { layout().widgets.isEmpty() }
         rule.onNodeWithTag("clock_block").assertDoesNotExist()
         rule.onNodeWithTag("add_widget").assertIsDisplayed().performClick()
@@ -58,6 +59,32 @@ class WidgetsUiTest : LauncherUiTestBase() {
         rule.onNodeWithTag("widget_choice_0").performClick()
         rule.waitUntil(5_000) { layout().widgets == listOf(HostedWidget.clock) }
         rule.onNodeWithTag("clock_sheet").assertIsDisplayed()
+    }
+
+    @Test
+    fun AC_83_5_draggingAWidgetPastHalfwayIntoTheTopTrashStripRemovesIt() {
+        rule.onNodeWithTag("home_edit").performClick()
+        rule.onNodeWithTag("widget_trash").assertDoesNotExist()
+        rule.onNodeWithTag("tile_remove_${HostedWidget.CLOCK_ID}").assertDoesNotExist()
+        val clock = rule.onNodeWithTag("widget_${HostedWidget.CLOCK_ID}")
+        clock.performTouchInput {
+            down(Offset(width * 0.2f, centerY))
+            moveBy(Offset(0f, -(viewConfiguration.touchSlop + 2f)))
+        }
+        rule.onNodeWithTag("add_widget").assertDoesNotExist()
+        val trash = rule.onNodeWithTag("widget_trash").assertIsDisplayed().assertIsNotSelected()
+            .fetchSemanticsNode().boundsInRoot
+        val center = clock.fetchSemanticsNode().boundsInRoot.center.y
+        clock.performTouchInput { moveBy(Offset(0f, trash.bottom + 4f - center)) }
+        rule.onNodeWithTag("widget_trash").assertIsNotSelected()
+        clock.performTouchInput { up() }
+        rule.waitForIdle()
+        rule.onNodeWithTag("widget_trash").assertDoesNotExist()
+        rule.onNodeWithTag("add_widget").assertIsDisplayed()
+        assertThat(layout().widgets).isEqualTo(listOf(HostedWidget.clock))
+        dragWidgetToTrash(HostedWidget.CLOCK_ID)
+        rule.waitUntil(5_000) { layout().widgets.isEmpty() }
+        rule.onNodeWithTag("widget_trash").assertDoesNotExist()
     }
 
     @Test
@@ -99,7 +126,7 @@ class WidgetsUiTest : LauncherUiTestBase() {
         rule.onNodeWithTag("widget_${widget.id}").assertIsDisplayed()
         rule.activityRule.scenario.recreate()
         rule.onNodeWithTag("widget_${widget.id}").assertIsDisplayed()
-        rule.onNodeWithTag("tile_remove_${widget.id}").performClick()
+        dragWidgetToTrash(widget.id)
         rule.waitUntil(5_000) {
             layout().widgets == listOf(HostedWidget.clock) && container.widgetHost.appWidgetIds.isEmpty()
         }

@@ -47,6 +47,30 @@ class GestureDecoderTest {
     }
 
     @Test
+    fun AC_85_1_aDrawingOfTheStartOfANameBecomesTypedLetters() {
+        val apps = listOf("xiaomi", "jet", "jira", "youtube", "gmail", "keep") + words
+        val vocabulary = apps.mapIndexed { i, word -> GestureWord(word, word, key(i)) }
+        val xia = decoder.decode(path("xia"), vocabulary)
+        assertThat(xia?.typed).isEqualTo("xia")
+        assertThat(xia?.words).isEmpty()
+        assertThat(decoder.decode(path("je"), vocabulary)?.typed).isEqualTo("je")
+        assertThat(decoder.decode(path("tele"), vocabulary)?.typed).isEqualTo("tele")
+    }
+
+    @Test
+    fun AC_85_2_aWholeNameStillWinsOverItsStart() {
+        val apps = listOf("xiaomi", "jet", "jira") + words
+        val vocabulary = apps.mapIndexed { i, word -> GestureWord(word, word, key(i)) }
+        apps.forEach { word ->
+            val result = decoder.decode(path(word), vocabulary)
+            assertThat(result?.typed).isNull()
+            assertThat(result?.words?.first()?.text).isEqualTo(word)
+        }
+        assertThat(decoder.decode(path("slack", wobble = 0.3f), vocabulary)?.words?.map { it.text })
+            .containsExactly("slack")
+    }
+
+    @Test
     fun decodesExactPaths() {
         words.forEach { word -> assertThat(decodeTexts(path(word))).containsExactly(word) }
     }

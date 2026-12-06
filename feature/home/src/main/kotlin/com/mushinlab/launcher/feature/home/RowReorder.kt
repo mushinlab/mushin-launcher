@@ -5,7 +5,11 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -19,23 +23,29 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.mushinlab.launcher.core.model.AppKey
 import com.mushinlab.launcher.core.ui.LocalMushinColors
 import com.mushinlab.launcher.core.ui.Motion
 import kotlin.math.roundToInt
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -148,30 +158,51 @@ internal fun Modifier.reorderableRow(
 }
 
 @Composable
-internal fun Modifier.reorderHandle(move: RowMove, reorder: RowReorder, onMove: (AppKey, AppKey) -> Unit): Modifier {
+internal fun Modifier.reorderDrag(move: RowMove, reorder: RowReorder, onMove: (AppKey, AppKey) -> Unit): Modifier {
     val key = move.key
     val rowHeight = move.rowHeight
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
     val currentKeys by rememberUpdatedState(move.keys)
     val currentMove by rememberUpdatedState(onMove)
-    return pointerInput(key, rowHeight) {
-        detectDragGestures(
-            onDragStart = {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                reorder.begin(key, currentKeys)
-            },
-            onDragEnd = {
-                reorder.drop()?.let { (moved, target) -> currentMove(moved, target) }
-                reorder.settling = scope.launch {
-                    animate(reorder.offset, 0f, animationSpec = tween(Motion.TRANSITION_MS)) { value, _ ->
-                        reorder.offset = value
-                    }
-                    reorder.settled()
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val settle = {
+        reorder.drop()?.let { (moved, target) -> currentMove(moved, target) }
+        reorder.settling = scope.launch {
+            animate(reorder.offset, 0f, animationSpec = tween(Motion.TRANSITION_MS)) { value, _ ->
+                reorder.offset = value
+            }
+            reorder.settled()
+        }
+    }
+    return pointerInput(key, rowHeight, rtl) {
+        val handleEnd = (TILE_MARGIN + REORDER_HANDLE).toPx()
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            val fromStart = if (rtl) size.width - down.position.x else down.position.x
+            var lead = Offset.Zero
+            val start = if (fromStart < handleEnd) {
+                awaitTouchSlopOrCancellation(down.id) { change, over ->
+                    change.consume()
+                    lead = over
                 }
-            },
-            onDragCancel = reorder::cancel,
-        ) { _, amount -> reorder.drag(amount.y, rowHeight) }
+            } else {
+                awaitLongPressOrCancellation(down.id)
+            } ?: return@awaitEachGesture
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            reorder.begin(key, currentKeys)
+            reorder.drag(lead.y, rowHeight)
+            val ended = try {
+                drag(start.id) { change ->
+                    reorder.drag(change.positionChange().y, rowHeight)
+                    change.consume()
+                }
+            } catch (cancel: CancellationException) {
+                reorder.cancel()
+                throw cancel
+            }
+            if (ended) settle() else reorder.cancel()
+        }
     }
 }
 
@@ -216,3 +247,4 @@ private fun Modifier.slideOnMove(enabled: Boolean): Modifier {
 
 private const val LIFT_SCALE = 1.03f
 private const val HIGHLIGHT_ALPHA = 0.12f
+internal val REORDER_HANDLE = 48.dp

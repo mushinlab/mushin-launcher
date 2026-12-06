@@ -120,4 +120,5 @@ data class LauncherSettings(
     val privateHintSeen: Boolean = false,
     val sharedTheme: Boolean = false,
     val spaceTransition: SpaceTransition = SpaceTransition.SLIDE,
+    val spaceSchedule: SpaceSchedule = SpaceSchedule(),
 )

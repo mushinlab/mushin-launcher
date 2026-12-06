@@ -19,6 +19,7 @@ import com.mushinlab.launcher.core.model.IconMode
 import com.mushinlab.launcher.core.model.KeyboardLanguages
 import com.mushinlab.launcher.core.model.LauncherSettings
 import com.mushinlab.launcher.core.model.PressFeedback
+import com.mushinlab.launcher.core.model.SpaceSchedule
 import com.mushinlab.launcher.core.model.SpaceTransition
 import java.io.File
 import kotlinx.coroutines.flow.filterNotNull
@@ -104,6 +105,7 @@ class SettingsRepositoryTest {
                 clockSize = ClockSize.L,
                 sharedTheme = true,
                 spaceTransition = SpaceTransition.FADE,
+                spaceSchedule = SpaceSchedule(enabled = true, spaceId = 3, idleMinutes = 15, fromDay = 20_000),
             )
         }
         val settings = repo.settings.first { it.currentSpaceId == 7L }
@@ -128,6 +130,8 @@ class SettingsRepositoryTest {
         assertThat(settings.clockSize).isEqualTo(ClockSize.L)
         assertThat(settings.sharedTheme).isTrue()
         assertThat(settings.spaceTransition).isEqualTo(SpaceTransition.FADE)
+        assertThat(settings.spaceSchedule)
+            .isEqualTo(SpaceSchedule(enabled = true, spaceId = 3, idleMinutes = 15, fromDay = 20_000))
         repo.update { it.copy(currentSpaceId = null) }
         assertThat(repo.settings.first { it.currentSpaceId == null }.iconMode).isEqualTo(IconMode.NONE)
     }

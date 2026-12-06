@@ -270,6 +270,24 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrationTo12KeepsLaunchCountsWithoutLaunchHours() {
+        helper.createDatabase(DB_NAME, 11).use { db ->
+            db.execSQL(
+                "INSERT INTO app_usage (package_name, activity_name, user_serial, launch_count, last_launched_at, " +
+                    "decayed_score) VALUES ('com.slack', 'Main', 0, 5, 42, 2.5)",
+            )
+        }
+        helper.runMigrationsAndValidate(DB_NAME, 12, true).use { db ->
+            db.query("SELECT launch_count, launch_hours FROM app_usage").use {
+                assertThat(it.count).isEqualTo(1)
+                it.moveToFirst()
+                assertThat(it.getInt(0)).isEqualTo(5)
+                assertThat(it.getString(1)).isEmpty()
+            }
+        }
+    }
+
     private companion object {
         const val DB_NAME = "migration-test"
     }

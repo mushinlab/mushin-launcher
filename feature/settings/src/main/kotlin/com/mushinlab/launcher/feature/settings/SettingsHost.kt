@@ -94,8 +94,17 @@ private fun SettingsRouteScreen(
         ->
             InputRouteScreen(route, state, actions, push, back)
 
-        SettingsRoute.Apps, SettingsRoute.PickHiddenApp, SettingsRoute.PickRenamedApp, SettingsRoute.System ->
+        SettingsRoute.Apps,
+        SettingsRoute.PickHiddenApp,
+        SettingsRoute.PickRenamedApp,
+        SettingsRoute.System,
+        SettingsRoute.SpaceSchedule,
+        SettingsRoute.Privacy,
+        ->
             SystemRouteScreen(route, state, actions, push, back)
+
+        SettingsRoute.GestureMemory, SettingsRoute.LaunchMemory, is SettingsRoute.LaunchApp ->
+            StoredDataRouteScreen(route, state, push, back)
 
         is SettingsRoute.MemoryApp, SettingsRoute.MemoryPickApp ->
             MemoryRouteScreen(route, stack, state, actions, push, back)
@@ -153,7 +162,9 @@ private fun SystemRouteScreen(
         SettingsRoute.Apps -> AppsSettingsScreen(state, actions, push, back)
         SettingsRoute.PickHiddenApp -> HideAppPicker(state, actions, back)
         SettingsRoute.PickRenamedApp -> RenameAppPicker(state, actions, back)
-        else -> SystemScreen(state, actions, back)
+        SettingsRoute.SpaceSchedule -> SpaceScheduleScreen(state, actions, back)
+        SettingsRoute.Privacy -> PrivacyScreen(back)
+        else -> SystemScreen(state, actions, push, back)
     }
 }
 
@@ -169,6 +180,20 @@ private fun MemoryRouteScreen(
     when (route) {
         is SettingsRoute.MemoryApp -> MemoryAppScreen(route, state, actions, stack, back)
         else -> MemoryAppPicker(state, stack, push, back)
+    }
+}
+
+@Composable
+private fun StoredDataRouteScreen(
+    route: SettingsRoute,
+    state: SettingsUiState,
+    push: (SettingsRoute) -> Unit,
+    back: () -> Unit,
+) {
+    when (route) {
+        is SettingsRoute.LaunchApp -> LaunchAppScreen(route.key, state, back)
+        SettingsRoute.LaunchMemory -> LaunchMemoryScreen(state, push, back)
+        else -> GestureMemoryScreen(state, push, back)
     }
 }
 

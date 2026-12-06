@@ -79,7 +79,10 @@ fun LauncherRoot(vm: LauncherViewModel, iconProvider: LauncherIconProvider) {
                         awaitPointerEventScope {
                             while (true) {
                                 val event = awaitPointerEvent(PointerEventPass.Initial)
-                                if (event.type == PointerEventType.Press) vm.privateSpace.touched()
+                                if (event.type == PointerEventType.Press) {
+                                    vm.privateSpace.touched()
+                                    vm.spaceSchedule.touched()
+                                }
                             }
                         }
                     },

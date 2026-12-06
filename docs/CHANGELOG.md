@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.17.0 — 2026-12-06
+
+### Added
+- Space schedule in Settings → System: pick a space, hours, weekdays and optionally a date range, and after a set pause without touching the launcher (10 minutes by default) the home screen returns to that space.
+- Launch memory in Settings → System: every app you launched opens a page with its total launches, launches per space and the hour you open it most often.
+
+### Changed
+- Privacy has its own page instead of a block of text on the System screen.
+- Stored data is three buttons: gesture memory, launch memory and delete memory, where checkboxes choose whether to delete the learned gestures, the launch history or both.
+- In edit mode, holding an app or folder anywhere on its row picks it up for reordering, just like the drag handle.
+- Widgets lose the bin in their corner: while a widget is dragged, the strip above the panel turns into a red bin, and dropping the widget with more than half of it there removes it.
+- While a widget is moved or resized, the free grid cells are bare dots without a dark backdrop, and the app list fades almost completely out of the way.
+- The add folder and add app icons under the list are brighter.
+
+### Fixed
+- Gesture typing finds apps by the start of their name: drawing x-i-a now searches for “xia” and shows Xiaomi, and drawing j-e shows Jet instead of Jira.
+- Icons no longer have a blurred shadow, including the done check and the edit tools at the bottom in edit mode.
+
 ## 0.16.1 — 2026-12-03
 
 ### Changed

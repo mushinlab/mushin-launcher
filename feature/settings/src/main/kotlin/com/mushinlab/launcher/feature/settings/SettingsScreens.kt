@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -156,8 +157,14 @@ private fun ButtonRow(title: String, tag: String, onClick: () -> Unit) {
 }
 
 @Composable
-internal fun SystemScreen(state: SettingsUiState, actions: SettingsActions, back: () -> Unit) {
+internal fun SystemScreen(
+    state: SettingsUiState,
+    actions: SettingsActions,
+    push: (SettingsRoute) -> Unit,
+    back: () -> Unit,
+) {
     var confirming by remember { mutableStateOf(false) }
+    var deleting by rememberSaveable { mutableStateOf(false) }
     SettingsPage(stringResource(R.string.settings_system), back) {
         NavRow(
             stringResource(R.string.system_default),
@@ -174,13 +181,20 @@ internal fun SystemScreen(state: SettingsUiState, actions: SettingsActions, back
             state.appLanguage,
             "system_language",
         ) { actions.system.setAppLanguage(it) }
-        PrivacyRows(state, actions)
+        NavRow(
+            stringResource(R.string.schedule_title),
+            value = scheduleSummary(state),
+            tag = "nav_schedule",
+            next = true,
+        ) { push(SettingsRoute.SpaceSchedule) }
+        PrivacyRows(state, push) { deleting = true }
         SectionHeader(stringResource(R.string.system_about))
         NavRow(stringResource(R.string.system_version), value = state.versionName) {}
         NoteText(stringResource(R.string.system_licenses_text))
         DangerRow(stringResource(R.string.advanced_reset_app), "reset_app") { confirming = true }
         NoteText(stringResource(R.string.advanced_reset_text))
     }
+    if (deleting) DeleteMemoryDialog(actions.memory) { deleting = false }
     if (confirming) {
         ConfirmDialog(
             message = stringResource(R.string.advanced_reset_text),

@@ -10,7 +10,6 @@ import com.mushinlab.launcher.core.search.GestureLearning
 import com.mushinlab.launcher.core.search.GestureSample
 import com.mushinlab.launcher.feature.settings.LearnedApp
 import com.mushinlab.launcher.feature.settings.LearnedDrawing
-import com.mushinlab.launcher.feature.settings.ScoreRow
 import com.mushinlab.launcher.feature.settings.SettingsUiState
 import com.mushinlab.launcher.feature.settings.UsageRow
 import kotlinx.collections.immutable.toImmutableList

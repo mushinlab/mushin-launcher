@@ -249,6 +249,31 @@ class SearchControllerTest {
     }
 
     @Test
+    fun AC_85_1_drawingTheStartOfANameSearchesItsLetters() {
+        val keys = KeyboardGeometry.compute(KeyboardLayouts.EN, 1080f, 136f, 10f, 10f)
+            .mapNotNull { k -> k.spec.char?.let { it to GesturePoint(k.rect.center.x, k.rect.center.y) } }
+            .toMap()
+        val decoder = GestureDecoder(keys)
+        val controller = SearchController(clock = { 0L })
+        controller.sources.update(
+            SearchIndex.build(listOf(item("Xiaomi Home"), item("Xiaomi Store"), item("Jet"), item("Jira"))),
+            emptyMap(),
+        )
+
+        assertThat(controller.gestures.decode(decoder, "xia".map { keys.getValue(it) })).isTrue()
+        assertThat(controller.query).isEqualTo("xia")
+        assertThat(controller.fromGesture).isTrue()
+        assertThat(controller.rows.map { it.label }).containsExactly("Xiaomi Home", "Xiaomi Store")
+
+        controller.gestures.decode(decoder, "je".map { keys.getValue(it) })
+        assertThat(controller.query).isEqualTo("je")
+        assertThat(controller.rows.map { it.label }).containsExactly("Jet")
+
+        controller.backspace()
+        assertThat(controller.query).isEmpty()
+    }
+
+    @Test
     fun gestureLikeSeveralAppsShowsThemAllAsSuggestions() {
         val keys = KeyboardGeometry.compute(KeyboardLayouts.EN, 1080f, 136f, 10f, 10f)
             .mapNotNull { k -> k.spec.char?.let { it to GesturePoint(k.rect.center.x, k.rect.center.y) } }

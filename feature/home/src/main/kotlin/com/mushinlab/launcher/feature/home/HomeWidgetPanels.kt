@@ -18,6 +18,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -26,10 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -127,11 +130,12 @@ internal fun HomeWidgetPanel(
     registry: RowRegistry,
     edits: PanelEdits,
     slots: PanelSlots,
+    arrange: WidgetArrange,
 ) {
     val rows = panel.visibleRows
     if (rows.isEmpty()) return
     val grid = gridFor(maxWidth, rows)
-    var preview by remember(editing) { mutableStateOf<WidgetCell?>(null) }
+    val preview = arrange.preview
     Box(
         Modifier.fillMaxWidth().padding(horizontal = HomeDimens.rowPadding, vertical = WIDGET_GAP)
             .height(grid.height)
@@ -139,14 +143,14 @@ internal fun HomeWidgetPanel(
     ) {
         val taken = panel.widgets.map { it.cell }
         if (editing && preview != null) {
-            SpareRows(gridFor(maxWidth, (0 until WidgetCell.ROWS).toList()), grid.height, taken)
+            SpareRows(gridFor(maxWidth, (0 until WidgetCell.ROWS).toList()), taken)
         } else if (editing) {
             GridCells(grid, taken, Modifier.matchParentSize())
         }
         panel.widgets.forEach { tile ->
-            key(tile.id) { WidgetTile(tile, grid, editing, registry, edits, slots) { preview = it } }
+            key(tile.id) { WidgetTile(tile, grid, editing, registry, edits, slots, arrange) }
         }
-        preview?.let { PreviewFrame(it, grid) }
+        if (!arrange.overTrash) preview?.let { PreviewFrame(it, grid) }
     }
 }
 
@@ -158,10 +162,12 @@ private fun WidgetTile(
     registry: RowRegistry,
     edits: PanelEdits,
     slots: PanelSlots,
-    onPreview: (WidgetCell?) -> Unit,
+    arrange: WidgetArrange,
 ) {
     val key = "widget_${tile.id}"
     var drag by remember(tile.cell, editing) { mutableStateOf<Offset?>(null) }
+    var restCenterY by remember { mutableFloatStateOf(0f) }
+    val haptics = LocalHapticFeedback.current
     val blocks = editing || !tile.isClock
     val origin = grid.offset(tile.cell)
     val size = grid.size(tile.cell)
@@ -170,30 +176,48 @@ private fun WidgetTile(
         Modifier.offset(origin.width, origin.height).size(size)
             .zIndex(if (drag != null) 1f else 0f)
             .offset { drag?.let { IntOffset(it.x.roundToInt(), it.y.roundToInt()) } ?: IntOffset.Zero }
-            .onGloballyPositioned { if (blocks) registry.block(key, it.boundsInRoot()) }
+            .onGloballyPositioned {
+                if (drag == null) restCenterY = it.boundsInRoot().center.y
+                if (blocks) registry.block(key, it.boundsInRoot())
+            }
             .testTag(key),
     ) {
         Box(Modifier.fillMaxSize().clipToBounds().alpha(if (editing) EDIT_CONTENT_ALPHA else 1f)) {
             if (tile.isClock) slots.clock(editing) else slots.widgets(tile.id, size.height, size.width)
         }
         if (editing) {
-            val step = with(LocalDensity.current) {
-                Offset((grid.cellWidth + WIDGET_GAP).toPx(), (grid.cellHeight + WIDGET_GAP).toPx())
+            EditFrame(tile, grid, edits, arrange) { offset ->
+                drag = offset
+                if (arrange.track(offset, restCenterY)) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             }
-            val place: (WidgetCell) -> Unit = { if (it != tile.cell) edits.onPlace(tile.id, it) }
-            Box(
-                Modifier.fillMaxSize()
-                    .border(1.dp, LocalMushinColors.current.accent, TILE_SHAPE)
-                    .widgetMoveActions(tile.cell, place)
-                    .dragToMove(tile.cell, step, { drag = it }, onPreview, place),
-            )
-            WidgetEdge.entries.filter { tile.cell.canResize(it) }.forEach { edge ->
-                ResizeHandle(tile, edge, step, onPreview, place)
-            }
-            if (tile.isClock) EditClockButton(tile, edits, Modifier.align(Alignment.Center))
-            RemoveTileButton(tile, edits, Modifier.align(Alignment.TopEnd))
         }
     }
+}
+
+@Composable
+private fun BoxScope.EditFrame(
+    tile: HomeWidgetTile,
+    grid: PanelGrid,
+    edits: PanelEdits,
+    arrange: WidgetArrange,
+    onDrag: (Offset?) -> Unit,
+) {
+    val step = with(LocalDensity.current) {
+        Offset((grid.cellWidth + WIDGET_GAP).toPx(), (grid.cellHeight + WIDGET_GAP).toPx())
+    }
+    val onPreview: (WidgetCell?) -> Unit = { arrange.preview = it }
+    val place: (WidgetCell) -> Unit = { if (it != tile.cell) edits.onPlace(tile.id, it) }
+    val drop: (WidgetCell) -> Unit = { if (arrange.overTrash) edits.onRemove(tile.id) else place(it) }
+    Box(
+        Modifier.fillMaxSize()
+            .border(1.dp, LocalMushinColors.current.accent, TILE_SHAPE)
+            .widgetMoveActions(tile.cell, place) { edits.onRemove(tile.id) }
+            .dragToMove(tile.cell, step, onDrag, onPreview, drop),
+    )
+    WidgetEdge.entries.filter { tile.cell.canResize(it) }.forEach { edge ->
+        ResizeHandle(tile, edge, step, onPreview, place)
+    }
+    if (tile.isClock) EditClockButton(tile, edits, Modifier.align(Alignment.Center))
 }
 
 private fun Modifier.dragToMove(
@@ -218,9 +242,8 @@ private fun Modifier.dragToMove(
         },
         onDragCancel = ::reset,
         onDragEnd = {
-            val target = target()
+            onDrop(target())
             reset()
-            onDrop(target)
         },
         onDrag = { change, amount ->
             change.consume()
@@ -305,20 +328,8 @@ private fun EditClockButton(tile: HomeWidgetTile, edits: PanelEdits, modifier: M
 }
 
 @Composable
-private fun RemoveTileButton(tile: HomeWidgetTile, edits: PanelEdits, modifier: Modifier) {
-    GlyphButton(
-        Glyph.DELETE,
-        stringResource(R.string.widget_remove),
-        LocalMushinColors.current.danger,
-        tag = "tile_remove_${tile.id}",
-        modifier = modifier.padding(TILE_BUTTON_INSET),
-        size = TILE_BUTTON,
-        glyphSize = TILE_GLYPH,
-    ) { edits.onRemove(tile.id) }
-}
-
-@Composable
-private fun Modifier.widgetMoveActions(cell: WidgetCell, onMove: (WidgetCell) -> Unit): Modifier {
+private fun Modifier.widgetMoveActions(cell: WidgetCell, onMove: (WidgetCell) -> Unit, onRemove: () -> Unit): Modifier {
+    val remove = CustomAccessibilityAction(stringResource(R.string.widget_remove)) { onRemove().let { true } }
     val actions = listOf(
         stringResource(R.string.widget_move_before) to cell.stepped(-1),
         stringResource(R.string.widget_move_after) to cell.stepped(1),
@@ -328,16 +339,13 @@ private fun Modifier.widgetMoveActions(cell: WidgetCell, onMove: (WidgetCell) ->
     return semantics {
         customActions = actions.mapNotNull { (label, target) ->
             target?.let { CustomAccessibilityAction(label) { onMove(it).let { true } } }
-        }
+        } + remove
     }
 }
 
 internal val WIDGET_HEIGHT = 112.dp
 internal val WIDGET_GAP = 8.dp
 private val TILE_SHAPE = RoundedCornerShape(12.dp)
-private val TILE_BUTTON = 36.dp
-private val TILE_GLYPH = 18.dp
-private val TILE_BUTTON_INSET = 4.dp
 private val HANDLE_TOUCH = 24.dp
 private val HANDLE_LENGTH = 32.dp
 private val HANDLE_BAR = 4.dp

@@ -15,8 +15,6 @@
     <string name="learn_hints">Подсказки обучения</string>
     <string name="learn_hints_note">Если лаунчер несколько раз подряд не узнал рисунок на главном экране, сверху появится карточка с предложением научить его этой фигуре.</string>
     <string name="privacy_delete_memory">Стереть память</string>
-    <string name="privacy_delete_memory_note">Стирает историю запусков и выученные жесты. Спейсы, настройки и фоны остаются.</string>
-    <string name="privacy_delete_memory_confirm">Стереть историю запусков и все выученные жесты? Поиск, подсказки и рисунки начнут учиться заново.</string>
     <string name="privacy_data">Сохранённые данные</string>
     <string name="settings_press">Анимация нажатия</string>
     <string name="settings_apps">Скрытые и переименованные</string>
@@ -143,7 +141,7 @@
     <string name="system_language_default">Как в системе</string>
     <string name="system_version">Версия</string>
     <string name="system_privacy">Конфиденциальность</string>
-    <string name="system_privacy_text">Mushin не собирает и не передаёт никаких данных: у приложения нет доступа к интернету, в нём нет рекламы и аналитики. Спейсы и их фоновые изображения, история запусков, выученные жесты и настройки хранятся только на этом устройстве, не попадают в резервные копии и удаляются вместе с приложением. Список установленных приложений Mushin получает от системы, чтобы показать их на главном экране и в поиске, а список их виджетов — чтобы вы могли добавить виджет. Если включить счётчик уведомлений, Mushin видит только количество уведомлений у каждого приложения — текст уведомлений не читается и не сохраняется. Вопросы: mushin-lab@proton.me</string>
+    <string name="system_privacy_text">Mushin не собирает и не передаёт никаких данных: у приложения нет доступа к интернету, в нём нет рекламы и аналитики.\n\nСпейсы и их фоновые изображения, история запусков, выученные жесты и настройки хранятся только на этом устройстве, не попадают в резервные копии и удаляются вместе с приложением.\n\nСписок установленных приложений Mushin получает от системы, чтобы показать их на главном экране и в поиске, а список их виджетов — чтобы вы могли добавить виджет. Если включить счётчик уведомлений, Mushin видит только количество уведомлений у каждого приложения — текст уведомлений не читается и не сохраняется.\n\nВопросы: mushin-lab@proton.me</string>
     <string name="system_licenses">Лицензии</string>
     <string name="system_licenses_text">AndroidX, Jetpack Compose, Room, DataStore, Kotlin, kotlinx.coroutines, kotlinx.collections.immutable, значки Material Symbols — Apache License 2.0. Шрифты Inter, Open Sans, Montserrat — SIL Open Font License 1.1 (тексты лицензий внутри приложения, assets/licenses).</string>
     <string name="settings_memory">Память</string>
@@ -151,7 +149,6 @@
     <string name="memory_gestures_none">Пока ничего. Жест запоминается, когда после исправленного рисунка или выбора из вариантов вы открываете приложение.</string>
     <string name="memory_forget_gestures">Забыть все жесты</string>
     <string name="memory_forget_gestures_confirm">Забыть все выученные жесты? Распознавание вернётся к начальному.</string>
-    <string name="memory_usage">Частота запусков</string>
     <string name="memory_usage_note">По ней сортируются результаты поиска.</string>
     <string name="memory_usage_none">Пока пусто.</string>
     <string name="memory_erase">Стереть</string>
@@ -174,8 +171,6 @@
     <string name="weight_light">Тонкий</string>
     <string name="weight_regular">Обычный</string>
     <string name="weight_medium">Средний</string>
-    <string name="memory_usefulness">Полезность в спейсе «%1$s»</string>
-    <string name="memory_usefulness_note">Оценка от 1 до 100: как часто и как недавно вы открывали приложение в этом спейсе. Если приложение не на главном экране оценено заметно выше, чем одно из приложений на нём, внизу справа появится «?» с предложением.</string>
     <string name="home_clock_note">Тап по часам открывает приложение «Часы». Часы — ячейка панели виджетов: их можно перетащить или убрать, как любой виджет.</string>
     <string name="settings_back">Назад</string>
     <string name="style_theme">Тема спейса «%1$s»</string>
@@ -274,4 +269,24 @@
     <string name="motion_note">Работает, когда спейс выбран в меню. Свайп по нижней плашке всегда ведёт страницы за пальцем.</string>
     <string name="system_about">О приложении</string>
     <string name="keyboard_feel">Ощущения</string>
+    <string name="schedule_title">Расписание спейса</string>
+    <string name="schedule_off">Выключено</string>
+    <string name="schedule_note">После паузы без касаний лаунчера главный экран возвращается в выбранный спейс в выбранные дни и часы.</string>
+    <string name="schedule_enabled">Возвращать в спейс</string>
+    <string name="schedule_space">Спейс</string>
+    <string name="schedule_from">С</string>
+    <string name="schedule_to">До</string>
+    <string name="schedule_days">Дни</string>
+    <string name="schedule_idle">Вернуть через</string>
+    <string name="schedule_idle_value">%1$d мин</string>
+    <string name="schedule_dates">Даты</string>
+    <string name="schedule_dates_limit">Только в эти даты</string>
+    <string name="privacy_gesture_memory">Память жестов</string>
+    <string name="privacy_launch_memory">Память запусков</string>
+    <string name="privacy_delete_gestures">Удалить память жестов</string>
+    <string name="privacy_delete_launches">Удалить память запусков</string>
+    <string name="launch_total">Запусков</string>
+    <string name="launch_busiest">Чаще всего</string>
+    <string name="launch_busiest_none">Пока неизвестно</string>
+    <string name="launch_by_space">По спейсам</string>
 </resources>

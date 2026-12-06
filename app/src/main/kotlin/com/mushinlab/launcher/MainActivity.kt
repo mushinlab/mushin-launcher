@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
     private val timeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             launcher.minute.longValue = System.currentTimeMillis()
+            launcher.spaceSchedule.check()
         }
     }
 
@@ -89,6 +90,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refreshAccess()
+        launcher.spaceSchedule.check()
     }
 
     override fun onStop() {

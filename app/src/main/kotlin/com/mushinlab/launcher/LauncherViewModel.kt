@@ -18,6 +18,7 @@ import com.mushinlab.launcher.core.model.AppKey
 import com.mushinlab.launcher.core.model.IconMode
 import com.mushinlab.launcher.core.model.Palette
 import com.mushinlab.launcher.core.model.Palettes
+import com.mushinlab.launcher.core.model.SpaceType
 import com.mushinlab.launcher.core.model.swipesByApp
 import com.mushinlab.launcher.core.search.SearchIndex
 import com.mushinlab.launcher.feature.home.HomeRow
@@ -206,6 +207,19 @@ class LauncherViewModel(
     val pager = SpacePager(container, viewModelScope, data, home, spaceBackground, SlideFacts(roleHeld, capacity))
     val privateSpace = PrivateSpaceController(container, viewModelScope, resources, data, navigator)
     val reset = ResetController(container, viewModelScope, resources, privateSpace, navigator)
+    val spaceSchedule = SpaceScheduler(
+        schedule = { data.value?.settings?.spaceSchedule },
+        currentId = { data.value?.current?.id },
+        atHome = {
+            onboardingDone.value == true && navigator.overlay == Overlay.None && !navigator.homeEditing &&
+                !navigator.settings.isOpen && privateSpace.gate.value == null
+        },
+        switchTo = { id ->
+            if (data.value?.spaces?.any { it.id == id && it.type != SpaceType.PRIVATE } == true) {
+                viewModelScope.launch { container.settings.update { it.copy(currentSpaceId = id) } }
+            }
+        },
+    )
 
     val folderRows: StateFlow<Map<Long, ImmutableList<HomeRow>>> = data.map { it?.let(::folderRows).orEmpty() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
@@ -232,9 +246,7 @@ class LauncherViewModel(
         container.history.spaceUsage,
         container.backgrounds.versions,
     ) { state, samples, usage, spaceUsage, backgrounds ->
-        state.withMemory(samples, usage)
-            .withUsefulness(spaceUsage[state.currentSpaceId].orEmpty(), System.currentTimeMillis())
-            .withBackgrounds(backgrounds)
+        state.withMemory(samples, usage, spaceUsage).withBackgrounds(backgrounds)
     }
         .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsUiState(versionName = versionName))
 

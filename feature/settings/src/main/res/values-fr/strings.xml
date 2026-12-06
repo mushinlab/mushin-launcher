@@ -15,8 +15,6 @@
     <string name="learn_hints">Astuces d’apprentissage</string>
     <string name="learn_hints_note">Si le launcher ne reconnaît pas plusieurs dessins de suite sur l’écran d’accueil, une carte en haut propose de lui apprendre cette forme.</string>
     <string name="privacy_delete_memory">Effacer la mémoire</string>
-    <string name="privacy_delete_memory_note">Efface l’historique des lancements et les gestes appris. Les espaces, les paramètres et les arrière-plans sont conservés.</string>
-    <string name="privacy_delete_memory_confirm">Effacer l’historique des lancements et tous les gestes appris ? La recherche, les suggestions et les dessins réapprendront.</string>
     <string name="privacy_data">Données enregistrées</string>
     <string name="settings_press">Animation au toucher</string>
     <string name="settings_apps">Masquées et renommées</string>
@@ -151,7 +149,6 @@
     <string name="memory_gestures_none">Rien pour l’instant. Un geste est mémorisé quand vous ouvrez une appli après avoir corrigé un tracé ou choisi parmi les suggestions.</string>
     <string name="memory_forget_gestures">Oublier tous les gestes</string>
     <string name="memory_forget_gestures_confirm">Oublier tous les gestes appris ? La reconnaissance revient à son état initial.</string>
-    <string name="memory_usage">Fréquence de lancement</string>
     <string name="memory_usage_note">Les résultats de recherche sont triés selon elle.</string>
     <string name="memory_usage_none">Vide pour l’instant.</string>
     <string name="memory_erase">Effacer</string>
@@ -173,8 +170,6 @@
     <string name="weight_light">Fine</string>
     <string name="weight_regular">Normale</string>
     <string name="weight_medium">Moyenne</string>
-    <string name="memory_usefulness">Utilité dans « %1$s »</string>
-    <string name="memory_usefulness_note">Un score de 1 à 100 selon la fréquence et la date de vos ouvertures de l’appli dans cet espace. Si une appli absente de l’écran d’accueil a un score nettement supérieur à une appli qui y figure, un « ? » avec une suggestion apparaît en bas à droite.</string>
     <string name="home_clock_note">Touchez l’horloge pour ouvrir l’appli Horloge. L’horloge est une case du panneau de widgets : déplacez-la ou retirez-la comme un autre widget.</string>
     <string name="settings_back">Retour</string>
     <string name="style_theme">Thème de « %1$s »</string>
@@ -273,4 +268,24 @@
     <string name="motion_note">S’applique quand vous choisissez un espace dans le menu. Un balayage sur la barre du bas déplace toujours les pages avec le doigt.</string>
     <string name="system_about">À propos</string>
     <string name="keyboard_feel">Toucher</string>
+    <string name="schedule_title">Programme d’espace</string>
+    <string name="schedule_off">Désactivé</string>
+    <string name="schedule_note">Après une pause sans toucher le launcher, l’écran d’accueil revient à l’espace choisi aux jours et heures choisis.</string>
+    <string name="schedule_enabled">Revenir à un espace</string>
+    <string name="schedule_space">Espace</string>
+    <string name="schedule_from">De</string>
+    <string name="schedule_to">À</string>
+    <string name="schedule_days">Jours</string>
+    <string name="schedule_idle">Revenir après</string>
+    <string name="schedule_idle_value">%1$d min</string>
+    <string name="schedule_dates">Dates</string>
+    <string name="schedule_dates_limit">Seulement entre ces dates</string>
+    <string name="privacy_gesture_memory">Mémoire des gestes</string>
+    <string name="privacy_launch_memory">Mémoire des lancements</string>
+    <string name="privacy_delete_gestures">Effacer la mémoire des gestes</string>
+    <string name="privacy_delete_launches">Effacer la mémoire des lancements</string>
+    <string name="launch_total">Lancements</string>
+    <string name="launch_busiest">Le plus souvent</string>
+    <string name="launch_busiest_none">Pas encore connu</string>
+    <string name="launch_by_space">Par espace</string>
 </resources>

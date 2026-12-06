@@ -102,13 +102,14 @@ internal fun HomeColumn(
         { colors.row(overImage = hasBackground, alpha = rowAlpha) }
     }
     val placement = rememberListPlacement(state, rowHeight)
+    val arrange = remember(editing) { WidgetArrange() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val panelWidth = maxWidth
         val listSpace = maxHeight - HomeDimens.barHeight - HomeDimens.barGap
         val listCapacity = (listSpace / rowHeight).toInt().coerceAtLeast(state.rows.size)
         Layout(
             content = {
-                HomeHeader(state, registry, actions, editing) {
+                HomeHeader(state, registry, actions, editing, arrange) {
                     HomeWidgetPanel(
                         state.widgetPanels.top,
                         panelWidth,
@@ -125,6 +126,7 @@ internal fun HomeColumn(
                         PanelSlots(widgets) { tileEditing ->
                             HomeClock(state, minute, registry, gestures, tileEditing)
                         },
+                        arrange,
                     )
                 }
                 HomeFavorites(
@@ -135,6 +137,7 @@ internal fun HomeColumn(
                     actions,
                     ListEditing(editing, gestures.handle.active),
                     listCapacity,
+                    hidden = arrange.preview != null,
                 )
                 Column(Modifier.fillMaxWidth()) {
                     Spacer(Modifier.height(HomeDimens.barGap))
@@ -159,8 +162,10 @@ private fun HomeFavorites(
     actions: State<HomeActions>,
     editing: ListEditing,
     capacity: Int,
+    hidden: Boolean,
 ) {
-    Column(Modifier.fillMaxWidth()) {
+    val alpha by animateFloatAsState(if (hidden) HIDDEN_LIST_ALPHA else 1f, tween(Motion.TRANSITION_MS), label = "list")
+    Column(Modifier.fillMaxWidth().alpha(alpha).testTag("home_favorites")) {
         ListHandle(active = gestures.handle.active, visible = editing.editing, onBounds = registry.handle::set)
         FavoritesList(
             state,
@@ -181,18 +186,39 @@ private fun HomeHeader(
     registry: RowRegistry,
     actions: State<HomeActions>,
     editing: Boolean,
+    arrange: WidgetArrange,
     content: @Composable () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().zIndex(if (editing) 1f else 0f)) {
         Spacer(Modifier.height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding()))
-        Box(Modifier.fillMaxWidth().height(HomeDimens.topGap), contentAlignment = Alignment.Center) {
-            if (editing) AddWidgetButton(state.widgetPanels.top, registry) { actions.value.onAddWidget(it) }
-        }
+        WidgetSlot(state, registry, actions, editing, arrange)
         if (state.roleMissing) {
             RoleCard(registry, onClick = { actions.value.onRequestRole() })
         }
         content()
         Spacer(Modifier.height(HomeDimens.listGap - HANDLE_HEIGHT))
+    }
+}
+
+@Composable
+private fun WidgetSlot(
+    state: HomeUiState,
+    registry: RowRegistry,
+    actions: State<HomeActions>,
+    editing: Boolean,
+    arrange: WidgetArrange,
+) {
+    Box(Modifier.fillMaxWidth().height(HomeDimens.topGap), contentAlignment = Alignment.Center) {
+        if (editing && !arrange.moving) {
+            AddWidgetButton(state.widgetPanels.top, registry) { actions.value.onAddWidget(it) }
+        }
+        AnimatedVisibility(
+            visible = editing && arrange.moving,
+            enter = fadeIn(tween(Motion.TRANSITION_MS)),
+            exit = fadeOut(tween(Motion.TRANSITION_MS)),
+        ) {
+            WidgetTrash(arrange.overTrash) { arrange.trashBottom = it }
+        }
     }
 }
 
@@ -228,3 +254,4 @@ private fun rememberListPlacement(state: HomeUiState, rowHeight: Dp): ListPlacem
 }
 
 private const val BAR_PANEL_ALPHA = 0.5f
+private const val HIDDEN_LIST_ALPHA = 0.04f

@@ -8,10 +8,12 @@ import com.mushinlab.launcher.core.model.Folder
 import com.mushinlab.launcher.core.model.FolderKeys
 import com.mushinlab.launcher.core.model.GestureAction
 import com.mushinlab.launcher.core.model.HomeTextAlign
+import com.mushinlab.launcher.core.model.LaunchHours
 import com.mushinlab.launcher.core.model.LauncherSettings
 import com.mushinlab.launcher.core.model.LearnedGesture
 import com.mushinlab.launcher.core.model.SearchRecent
 import com.mushinlab.launcher.core.model.SpaceType
+import com.mushinlab.launcher.core.model.SpaceUsage
 import com.mushinlab.launcher.core.model.SwipeDirection
 import com.mushinlab.launcher.feature.settings.ERR_TAKEN
 import com.mushinlab.launcher.feature.settings.ERR_WORK
@@ -213,10 +215,36 @@ class LauncherDataTest {
         val samples = listOf(LearnedGesture("sl", slack, 1.0), LearnedGesture("slk", slack, 3.0))
         val usage = mapOf(slack to AppUsage(slack, 4, 0, 0.0), maps to AppUsage(maps, 9, 0, 0.0))
 
-        val state = base.withMemory(samples, usage)
+        val state = base.withMemory(samples, usage, emptyMap())
 
         assertThat(state.learned.single().drawings.map { it.path }).containsExactly("slk", "sl").inOrder()
         assertThat(state.usage.map { it.label }).containsExactly("Navigator", "Slack").inOrder()
+    }
+
+    @Test
+    fun AC_84_6_launchMemoryShowsLaunchesPerSpaceAndTheBusiestHour() {
+        val base = settingsState(data(), emptyMap(), true, 8, "1.0")
+        val hours = List(LaunchHours.HOURS) {
+            if (it == 18) {
+                3
+            } else if (it == 9) {
+                1
+            } else {
+                0
+            }
+        }
+        val usage = mapOf(slack to AppUsage(slack, 4, 0, 0.0, hours))
+        val perSpace = mapOf(
+            normal.id to listOf(SpaceUsage(normal.id, slack, 1, 0, 0.0)),
+            work.id to listOf(SpaceUsage(work.id, slack, 3, 0, 0.0)),
+        )
+
+        val row = base.withMemory(emptyList(), usage, perSpace).usage.single()
+
+        assertThat(row.launches).isEqualTo(4)
+        assertThat(row.busiestHour).isEqualTo(18)
+        assertThat(row.spaces.map { it.name to it.launches })
+            .containsExactly(work.name to 3, normal.name to 1).inOrder()
     }
 
     @Test

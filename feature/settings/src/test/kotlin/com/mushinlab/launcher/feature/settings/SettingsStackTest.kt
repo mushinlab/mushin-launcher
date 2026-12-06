@@ -27,6 +27,11 @@ class SettingsStackTest {
         SettingsRoute.PickFolderApps(3),
         SettingsRoute.Spaces,
         SettingsRoute.KeyboardAdvanced,
+        SettingsRoute.SpaceSchedule,
+        SettingsRoute.Privacy,
+        SettingsRoute.GestureMemory,
+        SettingsRoute.LaunchMemory,
+        SettingsRoute.LaunchApp(AppKey("org.telegram", "org.telegram.Main", 10)),
     )
 
     @Test
