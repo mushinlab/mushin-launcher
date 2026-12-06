@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.17.1 — 2026-12-07
 
 ### Added
 - Keep the drawing switch in Settings → Keyboard, off by default, for those who want the shape to stay on the keyboard after a swipe.
