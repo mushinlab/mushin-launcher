@@ -114,6 +114,7 @@ internal fun rememberSearchChrome(settings: LauncherSettings): SearchChrome {
             keyboardWidth = settings.keyboardWidth,
             keyboardShift = settings.keyboardShift,
             keyboardLift = settings.keyboardLift.dp,
+            keepDrawing = settings.keepGlideDrawing,
         )
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.res.stringResource
 import com.mushinlab.launcher.core.ui.Motion
 import com.mushinlab.launcher.feature.settings.tips.Tip
 import com.mushinlab.launcher.feature.settings.tips.TipScreen
@@ -100,11 +101,17 @@ private fun SettingsRouteScreen(
         SettingsRoute.System,
         SettingsRoute.SpaceSchedule,
         SettingsRoute.Privacy,
+        SettingsRoute.About,
+        SettingsRoute.Licenses,
         ->
             SystemRouteScreen(route, state, actions, push, back)
 
-        SettingsRoute.GestureMemory, SettingsRoute.LaunchMemory, is SettingsRoute.LaunchApp ->
-            StoredDataRouteScreen(route, state, push, back)
+        SettingsRoute.StoredData,
+        SettingsRoute.GestureMemory,
+        SettingsRoute.LaunchMemory,
+        is SettingsRoute.LaunchApp,
+        ->
+            StoredDataRouteScreen(route, state, actions, push, back)
 
         is SettingsRoute.MemoryApp, SettingsRoute.MemoryPickApp ->
             MemoryRouteScreen(route, stack, state, actions, push, back)
@@ -160,10 +167,29 @@ private fun SystemRouteScreen(
 ) {
     when (route) {
         SettingsRoute.Apps -> AppsSettingsScreen(state, actions, push, back)
+
         SettingsRoute.PickHiddenApp -> HideAppPicker(state, actions, back)
+
         SettingsRoute.PickRenamedApp -> RenameAppPicker(state, actions, back)
+
         SettingsRoute.SpaceSchedule -> SpaceScheduleScreen(state, actions, back)
-        SettingsRoute.Privacy -> PrivacyScreen(back)
+
+        SettingsRoute.Privacy -> TextPage(
+            stringResource(R.string.system_privacy),
+            stringResource(R.string.system_privacy_text),
+            "privacy_text",
+            back,
+        )
+
+        SettingsRoute.About -> AboutScreen(state, push, back)
+
+        SettingsRoute.Licenses -> TextPage(
+            stringResource(R.string.system_licenses),
+            stringResource(R.string.system_licenses_text),
+            "licenses_text",
+            back,
+        )
+
         else -> SystemScreen(state, actions, push, back)
     }
 }
@@ -187,12 +213,14 @@ private fun MemoryRouteScreen(
 private fun StoredDataRouteScreen(
     route: SettingsRoute,
     state: SettingsUiState,
+    actions: SettingsActions,
     push: (SettingsRoute) -> Unit,
     back: () -> Unit,
 ) {
     when (route) {
         is SettingsRoute.LaunchApp -> LaunchAppScreen(route.key, state, back)
         SettingsRoute.LaunchMemory -> LaunchMemoryScreen(state, push, back)
+        SettingsRoute.StoredData -> StoredDataScreen(state, actions, push, back)
         else -> GestureMemoryScreen(state, push, back)
     }
 }

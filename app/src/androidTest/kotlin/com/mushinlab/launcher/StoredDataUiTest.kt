@@ -38,7 +38,7 @@ class StoredDataUiTest : LauncherUiTestBase() {
     fun AC_84_5_gestureMemoryListsAppsWithLearnedGesturesAndOpensThem() {
         val app = runBlocking { container.catalog.apps.first().sortedBy { it.label }.first() }
         runBlocking { container.gestureLearning.update { listOf(LearnedGesture("qwerty", app.key, 2.0)) } }
-        rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.System) }
+        rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.StoredData) }
         rule.onNodeWithTag("nav_gesture_memory").performScrollTo().performClick()
         rule.onNodeWithTag("gesture_memory_${app.label}").performClick()
         rule.onNodeWithTag("memory_drawing_0").assertIsDisplayed()
@@ -50,7 +50,7 @@ class StoredDataUiTest : LauncherUiTestBase() {
         runBlocking {
             repeat(3) { container.history.recordLaunch(app.key, normalId, fromSearch = false) }
         }
-        rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.System) }
+        rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.StoredData) }
         rule.onNodeWithTag("nav_launch_memory").performScrollTo().performClick()
         rule.onNodeWithTag("launch_memory_${app.label}").performClick()
         rule.onNode(hasTestTag("launch_total") and hasAnyChild(hasText("3"))).assertIsDisplayed()
@@ -66,7 +66,7 @@ class StoredDataUiTest : LauncherUiTestBase() {
             container.gestureLearning.update { listOf(LearnedGesture("qwerty", app.key, 2.0)) }
             container.history.recordLaunch(app.key, normalId, fromSearch = false)
         }
-        rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.System) }
+        rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.StoredData) }
         rule.onNodeWithTag("privacy_delete_memory").performScrollTo().performClick()
         rule.onNodeWithTag("delete_gestures").assertIsOn().performClick().assertIsOff()
         rule.onNodeWithTag("delete_launches").assertIsOn().performClick()

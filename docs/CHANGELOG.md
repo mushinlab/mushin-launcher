@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Keep the drawing switch in Settings → Keyboard, off by default, for those who want the shape to stay on the keyboard after a swipe.
+
+### Changed
+- Settings → System has no sections left, only buttons that open their own pages, plus the red Reset app.
+- Stored data opens its own page with gesture memory, launch memory and delete memory.
+- About opens its own page with the version and a Licenses button; the license text moved to its own page.
+- After you lift your finger, the shape drawn on the keyboard fades out instead of staying.
+
 ## 0.17.0 — 2026-12-06
 
 ### Added

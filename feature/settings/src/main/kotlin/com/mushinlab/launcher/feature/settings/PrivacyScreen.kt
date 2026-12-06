@@ -38,34 +38,49 @@ import com.mushinlab.launcher.core.ui.MushinType
 import com.mushinlab.launcher.core.ui.pressable
 
 @Composable
-internal fun PrivacyRows(state: SettingsUiState, push: (SettingsRoute) -> Unit, onDelete: () -> Unit) {
-    NavRow(stringResource(R.string.system_privacy), tag = "nav_privacy", next = true) {
-        push(SettingsRoute.Privacy)
+internal fun StoredDataScreen(
+    state: SettingsUiState,
+    actions: SettingsActions,
+    push: (SettingsRoute) -> Unit,
+    back: () -> Unit,
+) {
+    var deleting by rememberSaveable { mutableStateOf(false) }
+    SettingsPage(stringResource(R.string.privacy_data), back) {
+        NavRow(
+            stringResource(R.string.privacy_gesture_memory),
+            value = state.learned.size.toString(),
+            tag = "nav_gesture_memory",
+            next = true,
+        ) { push(SettingsRoute.GestureMemory) }
+        NavRow(
+            stringResource(R.string.privacy_launch_memory),
+            value = state.usage.size.toString(),
+            tag = "nav_launch_memory",
+            next = true,
+        ) { push(SettingsRoute.LaunchMemory) }
+        DangerRow(stringResource(R.string.privacy_delete_memory), "privacy_delete_memory") { deleting = true }
     }
-    SectionHeader(stringResource(R.string.privacy_data))
-    NavRow(
-        stringResource(R.string.privacy_gesture_memory),
-        value = state.learned.size.toString(),
-        tag = "nav_gesture_memory",
-        next = true,
-    ) { push(SettingsRoute.GestureMemory) }
-    NavRow(
-        stringResource(R.string.privacy_launch_memory),
-        value = state.usage.size.toString(),
-        tag = "nav_launch_memory",
-        next = true,
-    ) { push(SettingsRoute.LaunchMemory) }
-    DangerRow(stringResource(R.string.privacy_delete_memory), "privacy_delete_memory", onDelete)
+    if (deleting) DeleteMemoryDialog(actions.memory) { deleting = false }
 }
 
 @Composable
-internal fun PrivacyScreen(back: () -> Unit) {
+internal fun AboutScreen(state: SettingsUiState, push: (SettingsRoute) -> Unit, back: () -> Unit) {
+    SettingsPage(stringResource(R.string.system_about), back) {
+        ValueRow(stringResource(R.string.system_version), state.versionName, "about_version")
+        NavRow(stringResource(R.string.system_licenses), tag = "nav_licenses", next = true) {
+            push(SettingsRoute.Licenses)
+        }
+    }
+}
+
+@Composable
+internal fun TextPage(title: String, text: String, tag: String, back: () -> Unit) {
     val colors = LocalMushinColors.current
-    SettingsPage(stringResource(R.string.system_privacy), back) {
+    SettingsPage(title, back) {
         BasicText(
-            stringResource(R.string.system_privacy_text),
+            text,
             style = MushinType.style(17.sp, colors.textPrimary).copy(lineHeight = 26.sp),
-            modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp).testTag("privacy_text"),
+            modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp).testTag(tag),
         )
     }
 }

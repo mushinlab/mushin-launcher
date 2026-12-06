@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,6 +91,10 @@ internal fun KeyboardSettingsScreen(
         ToggleRow(stringResource(R.string.keyboard_haptics), s.keyboardHaptics, tag = "kb_haptics") { v ->
             preferences.updateSettings { it.copy(keyboardHaptics = v) }
         }
+        ToggleRow(stringResource(R.string.keyboard_keep_drawing), s.keepGlideDrawing, tag = "kb_keep_drawing") { v ->
+            preferences.updateSettings { it.copy(keepGlideDrawing = v) }
+        }
+        NoteText(stringResource(R.string.keyboard_keep_drawing_note))
         NavRow(
             stringResource(R.string.settings_advanced),
             summary = stringResource(R.string.keyboard_gesture_tuning),
@@ -164,7 +167,6 @@ internal fun SystemScreen(
     back: () -> Unit,
 ) {
     var confirming by remember { mutableStateOf(false) }
-    var deleting by rememberSaveable { mutableStateOf(false) }
     SettingsPage(stringResource(R.string.settings_system), back) {
         NavRow(
             stringResource(R.string.system_default),
@@ -187,14 +189,17 @@ internal fun SystemScreen(
             tag = "nav_schedule",
             next = true,
         ) { push(SettingsRoute.SpaceSchedule) }
-        PrivacyRows(state, push) { deleting = true }
-        SectionHeader(stringResource(R.string.system_about))
-        NavRow(stringResource(R.string.system_version), value = state.versionName) {}
-        NoteText(stringResource(R.string.system_licenses_text))
+        NavRow(stringResource(R.string.system_privacy), tag = "nav_privacy", next = true) {
+            push(SettingsRoute.Privacy)
+        }
+        NavRow(stringResource(R.string.privacy_data), tag = "nav_stored_data", next = true) {
+            push(SettingsRoute.StoredData)
+        }
+        NavRow(stringResource(R.string.system_about), tag = "nav_about", next = true) {
+            push(SettingsRoute.About)
+        }
         DangerRow(stringResource(R.string.advanced_reset_app), "reset_app") { confirming = true }
-        NoteText(stringResource(R.string.advanced_reset_text))
     }
-    if (deleting) DeleteMemoryDialog(actions.memory) { deleting = false }
     if (confirming) {
         ConfirmDialog(
             message = stringResource(R.string.advanced_reset_text),

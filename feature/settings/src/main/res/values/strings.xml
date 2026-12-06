@@ -103,6 +103,8 @@
 
     <string name="keyboard_layouts">Layouts</string>
     <string name="keyboard_haptics">Haptic feedback</string>
+    <string name="keyboard_keep_drawing">Keep the drawing</string>
+    <string name="keyboard_keep_drawing_note">After you lift your finger, the shape you drew stays on the keyboard until the query is cleared.</string>
     <string name="keyboard_gesture_tuning">Swipe typing</string>
     <string name="keyboard_gesture_shift">Shift penalty</string>
     <string name="keyboard_gesture_shift_note">Lower: a drawing made away from the letters is recognised more easily, but accidental matches get more frequent. Higher: you need to be more precise. Default 0.50.</string>

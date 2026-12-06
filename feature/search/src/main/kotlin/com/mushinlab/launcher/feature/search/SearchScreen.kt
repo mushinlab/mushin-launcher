@@ -243,6 +243,7 @@ private fun InputPane(
                         clearTrail = controller.query.isEmpty() && !controller.suggesting,
                         excludeSystemGestures = active,
                         drawn = controller.fromGesture,
+                        keepDrawing = chrome.keepDrawing,
                     )
                 }
             }

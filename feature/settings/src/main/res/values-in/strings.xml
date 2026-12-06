@@ -103,6 +103,8 @@
 
     <string name="keyboard_layouts">Tata letak</string>
     <string name="keyboard_haptics">Respons haptik</string>
+    <string name="keyboard_keep_drawing">Simpan gambar</string>
+    <string name="keyboard_keep_drawing_note">Setelah jari diangkat, bentuk yang digambar tetap ada di keyboard sampai pencarian dikosongkan.</string>
     <string name="keyboard_gesture_tuning">Ketik geser</string>
     <string name="keyboard_gesture_shift">Penalti pergeseran</string>
     <string name="keyboard_gesture_shift_note">Lebih rendah: gambar yang dibuat jauh dari huruf lebih mudah dikenali, tetapi kecocokan tak sengaja lebih sering terjadi. Lebih tinggi: Anda perlu lebih tepat. Default 0,50.</string>

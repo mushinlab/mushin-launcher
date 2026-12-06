@@ -63,6 +63,7 @@ class SettingsRepositoryTest {
         assertThat(settings.keyboardLayouts).containsExactly("en", "ru").inOrder()
         assertThat(settings.activeKeyboardLayout).isEqualTo("en")
         assertThat(settings.keyboardHaptics).isTrue()
+        assertThat(settings.keepGlideDrawing).isFalse()
         assertThat(settings.keyboardWidth).isEqualTo(1f)
         assertThat(settings.keyboardShift).isEqualTo(0f)
         assertThat(settings.keyboardLift).isEqualTo(0)
@@ -74,6 +75,15 @@ class SettingsRepositoryTest {
         assertThat(settings.learnHints).isTrue()
         assertThat(settings.sharedTheme).isFalse()
         assertThat(settings.spaceTransition).isEqualTo(SpaceTransition.SLIDE)
+    }
+
+    @Test
+    fun AC_86_3_keepingTheDrawingIsSaved() = runTest {
+        val file = File(tmp.root, "settings.preferences_pb")
+        val repo =
+            SettingsRepository(PreferenceDataStoreFactory.create(scope = backgroundScope) { file }, backgroundScope)
+        repo.update { it.copy(keepGlideDrawing = true) }
+        assertThat(repo.settings.first { it.keepGlideDrawing }.keepGlideDrawing).isTrue()
     }
 
     @Test

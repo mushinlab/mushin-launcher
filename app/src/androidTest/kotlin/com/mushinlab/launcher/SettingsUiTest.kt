@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.mushinlab.launcher.core.model.AppFont
@@ -115,16 +116,39 @@ class SettingsUiTest : LauncherUiTestBase() {
     }
 
     @Test
-    fun AC_84_4_systemOpensPrivacyOnItsOwnPageAndListsStoredData() {
+    fun AC_86_1_systemHoldsOnlyButtonsThatOpenTheirOwnPages() {
         rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.System) }
-        rule.onNodeWithTag("privacy_text").assertDoesNotExist()
-        val order = listOf("nav_schedule", "nav_privacy", "nav_gesture_memory", "nav_launch_memory")
-        val tops = (order + "privacy_delete_memory").map {
-            rule.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot.top
+        listOf("privacy_text", "nav_gesture_memory", "about_version", "licenses_text").forEach {
+            rule.onNodeWithTag(it).assertDoesNotExist()
         }
+        val order = listOf("nav_schedule", "nav_privacy", "nav_stored_data", "nav_about", "reset_app")
+        val tops = order.map { rule.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot.top }
         assertThat(tops).isInStrictOrder()
         rule.onNodeWithTag("nav_privacy").performScrollTo().performClick()
         rule.onNodeWithTag("privacy_text").assertIsDisplayed()
+        Espresso.pressBack()
+        rule.onNodeWithTag("nav_stored_data").performScrollTo().performClick()
+        listOf("nav_gesture_memory", "nav_launch_memory", "privacy_delete_memory").forEach {
+            rule.onNodeWithTag(it).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun AC_86_3_keepingTheDrawingIsOffUntilTurnedOnInKeyboardSettings() {
+        rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.Keyboard) }
+        assertThat(container.settings.settings.value.keepGlideDrawing).isFalse()
+        rule.onNodeWithTag("kb_keep_drawing").performScrollTo().performClick()
+        rule.waitUntil(5_000) { container.settings.settings.value.keepGlideDrawing }
+    }
+
+    @Test
+    fun AC_86_2_aboutShowsTheVersionAndOpensLicensesOnTheirOwnPage() {
+        rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.System) }
+        rule.onNodeWithTag("nav_about").performScrollTo().performClick()
+        rule.onNodeWithTag("about_version").assertIsDisplayed()
+        rule.onNodeWithTag("licenses_text").assertDoesNotExist()
+        rule.onNodeWithTag("nav_licenses").performClick()
+        rule.onNodeWithTag("licenses_text").assertIsDisplayed()
     }
 
     @Test

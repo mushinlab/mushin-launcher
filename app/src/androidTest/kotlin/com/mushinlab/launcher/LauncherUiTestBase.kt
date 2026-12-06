@@ -88,6 +88,7 @@ abstract class LauncherUiTestBase {
                 font = AppFont.SYSTEM,
                 fontWeight = AppFontWeight.REGULAR,
                 strokeColor = StrokeColor.ACCENT,
+                keepGlideDrawing = false,
             )
         }
         container.spaces.spaces.value.forEach { container.spaces.setListOffset(it.id, null) }

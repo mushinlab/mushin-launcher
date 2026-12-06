@@ -62,6 +62,7 @@ fun Keyboard(
     modifier: Modifier = Modifier,
     excludeSystemGestures: Boolean = true,
     drawn: Boolean = false,
+    keepDrawing: Boolean = false,
 ) {
     val density = LocalDensity.current
     val view = LocalView.current
@@ -113,7 +114,7 @@ fun Keyboard(
         keys.forEachIndexed { index, key ->
             KeyboardKey(index, key, state, nextLayoutLabel, KeyDelete(drawn, haptics, actions))
         }
-        GlideTrail(state, Modifier.matchParentSize().clipToBounds().testTag("glide_trail"))
+        GlideTrail(state, keepDrawing, Modifier.matchParentSize().clipToBounds().testTag("glide_trail"))
         BrushTrailLayer(state.brush, Modifier.matchParentSize().clipToBounds())
         state.bubbleKey?.let { index ->
             keys.getOrNull(index)?.let { DigitBubble(it) }
@@ -147,13 +148,13 @@ private fun KeyboardKey(
 }
 
 @Composable
-private fun GlideTrail(state: KeyboardState, modifier: Modifier) {
+private fun GlideTrail(state: KeyboardState, keep: Boolean, modifier: Modifier) {
     val colors = LocalMushinColors.current
     val stroke = LocalMushinStroke.current
     val strokeColor = stroke.color(colors)
     val strokePx = with(LocalDensity.current) { stroke.width.toPx() }
     Canvas(modifier) {
-        drawVectors(state.vectors, strokeColor, strokePx)
+        if (keep) drawVectors(state.vectors, strokeColor, strokePx)
     }
 }
 

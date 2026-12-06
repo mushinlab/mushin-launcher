@@ -103,6 +103,8 @@
 
     <string name="keyboard_layouts">Раскладки</string>
     <string name="keyboard_haptics">Отклик вибрацией</string>
+    <string name="keyboard_keep_drawing">Оставлять рисунок</string>
+    <string name="keyboard_keep_drawing_note">Когда вы отпускаете палец, нарисованный контур остаётся на клавиатуре, пока запрос не очищен.</string>
     <string name="keyboard_gesture_tuning">Рисунок на клавиатуре</string>
     <string name="keyboard_gesture_shift">Штраф за сдвиг</string>
     <string name="keyboard_gesture_shift_note">Меньше — рисунок, нарисованный в стороне от букв, узнаётся легче, но чаще бывают случайные совпадения. Больше — нужно попадать точнее. По умолчанию 0,50.</string>

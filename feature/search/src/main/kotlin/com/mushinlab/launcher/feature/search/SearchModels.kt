@@ -25,6 +25,7 @@ data class SearchChrome(
     val keyboardWidth: Float = 1f,
     val keyboardShift: Float = 0f,
     val keyboardLift: Dp = 0.dp,
+    val keepDrawing: Boolean = false,
 )
 
 interface SearchActions : KeyboardActions, SearchMenuActions, SearchOptionsActions {

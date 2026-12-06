@@ -62,6 +62,12 @@ sealed interface SettingsRoute {
 
     data object Privacy : SettingsRoute
 
+    data object StoredData : SettingsRoute
+
+    data object About : SettingsRoute
+
+    data object Licenses : SettingsRoute
+
     data object GestureMemory : SettingsRoute
 
     data object LaunchMemory : SettingsRoute

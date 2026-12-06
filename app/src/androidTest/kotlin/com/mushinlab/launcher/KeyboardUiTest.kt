@@ -258,14 +258,7 @@ class KeyboardUiTest : LauncherUiTestBase() {
 
     @Test
     fun AC_75_3_aDrawingIsGoneAfterSearchIsClosedAndOpenedAgain() {
-        fun keyboard() = rule.onNodeWithTag("keyboard").captureToImage().asAndroidBitmap()
-        fun differs(a: Bitmap, b: Bitmap): Int {
-            var count = 0
-            for (x in 0 until minOf(a.width, b.width) step 2) {
-                for (y in 0 until minOf(a.height, b.height) step 2) if (a.getPixel(x, y) != b.getPixel(x, y)) count++
-            }
-            return count
-        }
+        runBlocking { container.settings.update { it.copy(keepGlideDrawing = true) } }
         openSearch()
         rule.waitForIdle()
         val clean = keyboard()
@@ -280,6 +273,37 @@ class KeyboardUiTest : LauncherUiTestBase() {
     }
 
     @Test
+    fun AC_86_3_aDrawingLeavesTheKeyboardWhenTheFingerLiftsUnlessKept() {
+        openSearch()
+        rule.waitForIdle()
+        val clean = keyboard()
+        drawOnKeyboard("qpzm")
+        settle()
+        assertThat(differs(clean, keyboard())).isLessThan(TRAIL_PIXELS)
+        runBlocking { container.settings.update { it.copy(keepGlideDrawing = true) } }
+        rule.waitForIdle()
+        drawOnKeyboard("qpzm")
+        settle()
+        assertThat(differs(clean, keyboard())).isGreaterThan(TRAIL_PIXELS)
+    }
+
+    private fun keyboard(): Bitmap = rule.onNodeWithTag("keyboard").captureToImage().asAndroidBitmap()
+
+    private fun differs(a: Bitmap, b: Bitmap): Int {
+        var count = 0
+        for (x in 0 until minOf(a.width, b.width) step 2) {
+            for (y in 0 until minOf(a.height, b.height) / 2 step 2) if (a.getPixel(x, y) != b.getPixel(x, y)) count++
+        }
+        return count
+    }
+
+    private fun settle() {
+        rule.waitForIdle()
+        Thread.sleep(FADE_WAIT_MS)
+        rule.waitForIdle()
+    }
+
+    @Test
     fun AC_75_4_theResizeMarkKeepsAirInsideItsKey() {
         openSearch()
         val key = rule.onNodeWithTag("key_RESIZE").fetchSemanticsNode().boundsInRoot
@@ -290,6 +314,7 @@ class KeyboardUiTest : LauncherUiTestBase() {
     }
     private companion object {
         const val TRAIL_PIXELS = 20
+        const val FADE_WAIT_MS = 600L
         val MARK_AIR = 4.dp
     }
 }

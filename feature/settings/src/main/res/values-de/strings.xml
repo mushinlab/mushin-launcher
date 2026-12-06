@@ -103,6 +103,8 @@
 
     <string name="keyboard_layouts">Layouts</string>
     <string name="keyboard_haptics">Haptisches Feedback</string>
+    <string name="keyboard_keep_drawing">Zeichnung behalten</string>
+    <string name="keyboard_keep_drawing_note">Nach dem Loslassen bleibt die gezeichnete Form auf der Tastatur, bis die Suche geleert wird.</string>
     <string name="keyboard_gesture_tuning">Wischeingabe</string>
     <string name="keyboard_gesture_shift">Versatzstrafe</string>
     <string name="keyboard_gesture_shift_note">Niedriger: Eine Zeichnung neben den Buchstaben wird leichter erkannt, aber Zufallstreffer werden häufiger. Höher: Du musst genauer zeichnen. Standard 0,50.</string>
