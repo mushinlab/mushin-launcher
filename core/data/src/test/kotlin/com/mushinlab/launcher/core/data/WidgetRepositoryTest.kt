@@ -224,6 +224,51 @@ class WidgetRepositoryTest {
     }
 
     @Test
+    fun AC_87_5_aLinkKeepsItsNameAndAddressAfterReopeningTheStore() = runTest {
+        val file = File(tmp.root, "links.preferences_pb")
+        val firstScope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher(testScheduler))
+        val repo = WidgetRepository(PreferenceDataStoreFactory.create(scope = firstScope) { file }, firstScope)
+        val layout = WidgetLayout(
+            listOf(HostedWidget.clock, HostedWidget(-1, "Docs", WidgetCell(0, 4, 4, 2), "https://docs.org/a")),
+        )
+        try {
+            repo.update { it.copy(layouts = mapOf(3L to layout)) }
+        } finally {
+            firstScope.cancel()
+            firstScope.coroutineContext[Job]?.join()
+        }
+        val reopened =
+            WidgetRepository(PreferenceDataStoreFactory.create(scope = backgroundScope) { file }, backgroundScope)
+        assertThat(reopened.loaded.filterNotNull().first().layouts[3]).isEqualTo(layout)
+    }
+
+    @Test
+    fun AC_87_5_versionFiveLayoutsReadWithoutLinks() = runTest {
+        val bytes = java.io.ByteArrayOutputStream()
+        java.io.DataOutputStream(bytes).use { out ->
+            out.writeInt(5)
+            out.writeInt(1)
+            out.writeLong(9)
+            out.writeInt(1)
+            out.writeInt(60)
+            out.writeUTF("Notes")
+            out.writeByte(0)
+            out.writeByte(0)
+            out.writeByte(2)
+            out.writeByte(2)
+            out.writeBoolean(false)
+        }
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope) {
+            File(tmp.root, "v5.preferences_pb")
+        }
+        store.edit {
+            it[stringPreferencesKey("widget_state")] = java.util.Base64.getEncoder().encodeToString(bytes.toByteArray())
+        }
+        val state = WidgetRepository(store, backgroundScope).loaded.filterNotNull().first()
+        assertThat(state.layouts.getValue(9).widgets).containsExactly(HostedWidget(60, "Notes", WidgetCell(0, 0, 2, 2)))
+    }
+
+    @Test
     fun legacyPanelWithARepeatedIdIsTreatedAsCorrupt() = runTest {
         val bytes = java.io.ByteArrayOutputStream()
         java.io.DataOutputStream(bytes).use { out ->

@@ -1,10 +1,13 @@
 package com.mushinlab.launcher
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -134,11 +137,19 @@ class SettingsUiTest : LauncherUiTestBase() {
     }
 
     @Test
-    fun AC_86_3_keepingTheDrawingIsOffUntilTurnedOnInKeyboardSettings() {
+    fun AC_87_1_keyboardSettingsHaveNoKeepTheDrawingSwitch() {
         rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.Keyboard) }
-        assertThat(container.settings.settings.value.keepGlideDrawing).isFalse()
-        rule.onNodeWithTag("kb_keep_drawing").performScrollTo().performClick()
-        rule.waitUntil(5_000) { container.settings.settings.value.keepGlideDrawing }
+        rule.onNodeWithTag("kb_haptics").assertIsDisplayed()
+        rule.onNodeWithTag("kb_keep_drawing").assertDoesNotExist()
+    }
+
+    @Test
+    fun AC_87_8_iconButtonsAndSwitchesSpeakWithOneNode() {
+        rule.onNodeWithTag("home_edit")
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick))
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription))
+        rule.runOnIdle { rule.activity.launcher.navigator.settings.open(SettingsRoute.Keyboard) }
+        rule.onNodeWithTag("kb_haptics").assertIsOn()
     }
 
     @Test

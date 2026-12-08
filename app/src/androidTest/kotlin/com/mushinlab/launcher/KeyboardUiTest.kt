@@ -3,6 +3,10 @@ package com.mushinlab.launcher
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
@@ -10,6 +14,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.dp
@@ -258,13 +263,10 @@ class KeyboardUiTest : LauncherUiTestBase() {
 
     @Test
     fun AC_75_3_aDrawingIsGoneAfterSearchIsClosedAndOpenedAgain() {
-        runBlocking { container.settings.update { it.copy(keepGlideDrawing = true) } }
         openSearch()
         rule.waitForIdle()
         val clean = keyboard()
         drawOnKeyboard("qpzm")
-        rule.waitForIdle()
-        assertThat(differs(clean, keyboard())).isGreaterThan(TRAIL_PIXELS)
         Espresso.pressBack()
         rule.onNodeWithTag("search").assertDoesNotExist()
         openSearch()
@@ -273,18 +275,21 @@ class KeyboardUiTest : LauncherUiTestBase() {
     }
 
     @Test
-    fun AC_86_3_aDrawingLeavesTheKeyboardWhenTheFingerLiftsUnlessKept() {
+    fun AC_87_1_aDrawingLeavesTheKeyboardWhenTheFingerLifts() {
         openSearch()
         rule.waitForIdle()
         val clean = keyboard()
         drawOnKeyboard("qpzm")
         settle()
         assertThat(differs(clean, keyboard())).isLessThan(TRAIL_PIXELS)
-        runBlocking { container.settings.update { it.copy(keepGlideDrawing = true) } }
-        rule.waitForIdle()
-        drawOnKeyboard("qpzm")
-        settle()
-        assertThat(differs(clean, keyboard())).isGreaterThan(TRAIL_PIXELS)
+    }
+
+    @Test
+    fun AC_87_8_aKeyTypesThroughItsAccessibilityAction() {
+        openSearch()
+        rule.onNodeWithTag("key_q").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithTag("query", useUnmergedTree = true).assertTextEquals("q")
+        rule.onNodeWithTag("key_SPACE").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription))
     }
 
     private fun keyboard(): Bitmap = rule.onNodeWithTag("keyboard").captureToImage().asAndroidBitmap()

@@ -13,7 +13,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -60,7 +64,14 @@ fun GlyphButton(
     Box(
         modifier
             .size(size)
-            .semantics { contentDescription = description }
+            .semantics(mergeDescendants = true) {
+                contentDescription = description
+                role = Role.Button
+                onClick {
+                    onClick()
+                    true
+                }
+            }
             .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
@@ -68,6 +79,7 @@ fun GlyphButton(
             Modifier
                 .size(size - GlyphWrapper.inset * 2)
                 .clip(CircleShape)
+                .clearAndSetSemantics { }
                 .pressable(pressedColor = pressedColor, onClick = onClick)
                 .testTag("${tag}_wrapper"),
             contentAlignment = Alignment.Center,

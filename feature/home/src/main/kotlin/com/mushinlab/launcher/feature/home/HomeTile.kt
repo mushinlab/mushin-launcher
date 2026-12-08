@@ -39,4 +39,4 @@ internal val TILE_MARGIN = 12.dp
 internal val TILE_LABEL_PADDING = 28.dp
 internal val TILE_GAP = 4.dp
 internal val JOIN_RADIUS = 6.dp
-private val GROUP_RADIUS = 20.dp
+internal val GROUP_RADIUS = 20.dp

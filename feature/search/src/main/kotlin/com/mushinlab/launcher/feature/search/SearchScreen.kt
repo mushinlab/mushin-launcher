@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -227,7 +225,7 @@ private fun InputPane(
                     bottom = if (typing) SearchDimens.panePadding else 0.dp,
                 ),
         ) {
-            QueryRow(controller, actions)
+            QueryRow(controller, actions, active)
             if (typing) {
                 val glide = remember(chrome.gestureShiftPenalty, chrome.gestureSuggestMargin, controller) {
                     Glide(chrome.gestureShiftPenalty, chrome.gestureSuggestMargin, controller.gestures::decode)
@@ -243,7 +241,6 @@ private fun InputPane(
                         clearTrail = controller.query.isEmpty() && !controller.suggesting,
                         excludeSystemGestures = active,
                         drawn = controller.fromGesture,
-                        keepDrawing = chrome.keepDrawing,
                     )
                 }
             }
@@ -296,7 +293,7 @@ private fun BoxScope.FitOverlay(
 }
 
 @Composable
-private fun QueryRow(controller: SearchController, actions: SearchActions) {
+private fun QueryRow(controller: SearchController, actions: SearchActions, active: Boolean) {
     val colors = LocalMushinColors.current
     Row(
         Modifier
@@ -318,7 +315,7 @@ private fun QueryRow(controller: SearchController, actions: SearchActions) {
                     maxLines = 1,
                     modifier = Modifier.weight(1f, fill = false).testTag("query"),
                 )
-                Caret()
+                Caret(blink = active)
             }
         }
     }

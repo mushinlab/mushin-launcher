@@ -28,13 +28,35 @@ data class WidgetCell(val column: Int, val row: Int, val columnSpan: Int = 1, va
     }
 }
 
-/** A panel slot: a bound Android widget, or the built-in clock when [id] is [CLOCK_ID]. */
-data class HostedWidget(val id: Int, val label: String, val cell: WidgetCell = WidgetCell(0, 0)) {
+/**
+ * A panel slot: a bound Android widget, the built-in clock when [id] is [CLOCK_ID], or a built-in link when [id]
+ * is negative, opening [url] under the user's [label].
+ */
+data class HostedWidget(
+    val id: Int,
+    val label: String,
+    val cell: WidgetCell = WidgetCell(0, 0),
+    val url: String = "",
+) {
     val isClock: Boolean get() = id == CLOCK_ID
+
+    val isLink: Boolean get() = id < CLOCK_ID
+
+    /** Whether the system widget host owns this id. */
+    val isHosted: Boolean get() = id > CLOCK_ID
 
     companion object {
         /** Android never allocates widget id 0, so it marks the built-in clock. */
         const val CLOCK_ID = 0
+
+        /** Cells a new link covers: half the panel wide, two cells tall. */
+        val linkSpan = WidgetCell(0, 0, WidgetCell.QUARTER, 2)
+
+        /** A new link with an id below every id in [layouts]. */
+        fun link(layouts: Collection<WidgetLayout>, label: String, url: String): HostedWidget {
+            val lowest = layouts.flatMap { it.widgets }.minOfOrNull { it.id }?.coerceAtMost(CLOCK_ID) ?: CLOCK_ID
+            return HostedWidget(lowest - 1, label, linkSpan, url)
+        }
 
         /** The built-in clock slot in the top-left quarter. */
         val clock = HostedWidget(CLOCK_ID, "", WidgetCell(0, 0, WidgetCell.QUARTER, WidgetCell.QUARTER))

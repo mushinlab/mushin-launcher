@@ -119,7 +119,8 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val key = KeyboardRouter.map(event.keyCode, event.getUnicodeChar(event.metaState), event.isCtrlPressed)
-        if (key == null || !launcher.searchInput.accepts(key)) return super.dispatchKeyEvent(event)
+        val gated = launcher.privateSpace.gate.value != null
+        if (key == null || gated || !launcher.searchInput.accepts(key)) return super.dispatchKeyEvent(event)
         if (event.action == KeyEvent.ACTION_DOWN) launcher.searchInput.onHardwareKey(key)
         return true
     }
@@ -140,6 +141,8 @@ class MainActivity : ComponentActivity() {
                 backgroundPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
 
             LauncherEffect.OpenClock -> systemScreens.openClock()
+
+            is LauncherEffect.OpenLink -> systemScreens.openLink(effect.url)
 
             LauncherEffect.OpenNotificationAccess -> systemScreens.openNotificationAccess(
                 container.notificationListener,

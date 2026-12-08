@@ -47,6 +47,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -126,6 +128,7 @@ fun ToggleRow(
             .settingsCard()
             .heightIn(min = 56.dp)
             .pressable(enabled = enabled, role = Role.Switch) { onToggle(!checked) }
+            .semantics { toggleableState = ToggleableState(checked) }
             .let { if (tag != null) it.testTag(tag) else it }
             .padding(horizontal = CARD_PADDING, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

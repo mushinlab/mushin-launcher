@@ -62,7 +62,7 @@ internal fun widgetGroups(widgets: List<WidgetLabel>): List<List<WidgetLabel>> =
     .values
     .sortedWith(
         compareBy<List<WidgetLabel>>({ group ->
-            group.none { it.clock }
+            group.none { it.clock || it.link }
         }, { it.first().app.orEmpty().lowercase() }),
     )
 
@@ -106,7 +106,7 @@ private fun WidgetCard(widget: WidgetLabel, art: WidgetArt, onChoose: (Int) -> U
     val colors = LocalMushinColors.current
     val title = widget.title()
     val preview by produceState<ImageBitmap?>(null, widget.id) {
-        value = if (widget.clock) null else art.preview(widget.id)
+        value = if (widget.clock || widget.link) null else art.preview(widget.id)
     }
     Column(
         Modifier.width(CARD_WIDTH).clip(CARD_SHAPE)
@@ -125,6 +125,7 @@ private fun WidgetCard(widget: WidgetLabel, art: WidgetArt, onChoose: (Int) -> U
             val image = preview
             when {
                 widget.clock -> ClockSample()
+                widget.link -> LinkSample()
                 image != null -> Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
             }
         }
@@ -149,7 +150,23 @@ private fun ClockSample() {
 }
 
 @Composable
-private fun WidgetLabel.title(): String = if (clock) stringResource(R.string.widgets_time) else label
+private fun LinkSample() {
+    val colors = LocalMushinColors.current
+    Box(
+        Modifier.fillMaxWidth().height(40.dp).background(colors.divider, RoundedCornerShape(GROUP_RADIUS))
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        SingleLineText(stringResource(R.string.widgets_link_sample), MushinType.style(CARD_TEXT, colors.textPrimary))
+    }
+}
+
+@Composable
+private fun WidgetLabel.title(): String = when {
+    clock -> stringResource(R.string.widgets_time)
+    link -> stringResource(R.string.widgets_link)
+    else -> label
+}
 
 private val CARD_WIDTH = 148.dp
 private val PREVIEW_HEIGHT = 104.dp

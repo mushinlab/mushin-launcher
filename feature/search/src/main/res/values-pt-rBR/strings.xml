@@ -14,4 +14,7 @@
     <string name="search_clear_drawing">Apagar desenho</string>
     <string name="menu_rename">Renomear</string>
     <string name="search_all_settings">Todas as configurações</string>
+    <string name="search_key_space">Espaço</string>
+    <string name="search_key_resize">Redimensionar teclado</string>
+    <string name="search_key_switch">Trocar layout, %1$s</string>
 </resources>

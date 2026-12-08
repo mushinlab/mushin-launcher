@@ -1,5 +1,8 @@
 package com.mushinlab.launcher
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.mushinlab.launcher.core.data.widgets.WidgetRepository
 import com.mushinlab.launcher.core.model.HostedWidget
 import com.mushinlab.launcher.core.model.WidgetCell
@@ -23,11 +26,36 @@ class WidgetPanelEditor(
         scope.launch { change(spaceId) { it.add(widget, cell, span.columnSpan, span.rowSpan) ?: it } }
     }
 
+    var linkTarget by mutableStateOf<WidgetCell?>(null)
+        private set
+
+    fun startLink(cell: WidgetCell?) {
+        linkTarget = cell
+    }
+
+    fun closeLink() {
+        linkTarget = null
+    }
+
+    fun addLink(name: String, url: String) {
+        val cell = linkTarget
+        linkTarget = null
+        val space = currentSpace() ?: return
+        scope.launch {
+            repository.update { state ->
+                val layout = state.layouts[space] ?: WidgetLayout()
+                val link = HostedWidget.link(state.layouts.values, name.trim(), url)
+                val added = layout.add(link, cell, link.cell.columnSpan, link.cell.rowSpan) ?: layout
+                state.copy(layouts = state.layouts + (space to added))
+            }
+        }
+    }
+
     fun remove(id: Int) {
         val space = currentSpace() ?: return
         scope.launch {
             change(space) { layout -> layout.copy(widgets = layout.widgets.filterNot { it.id == id }) }
-            if (id != HostedWidget.CLOCK_ID) host.deleteAppWidgetId(id)
+            if (id > HostedWidget.CLOCK_ID) host.deleteAppWidgetId(id)
         }
     }
 

@@ -24,6 +24,7 @@ internal object WidgetStateCodec {
                     out.writeInt(it.id)
                     out.writeUTF(it.label)
                     out.writeCell(it.cell)
+                    out.writeUTF(it.url)
                 }
             }
             out.writeBoolean(state.pending != null)
@@ -48,7 +49,8 @@ internal object WidgetStateCodec {
                     put(
                         id,
                         when (version) {
-                            VERSION -> input.layout()
+                            VERSION -> input.layout(links = true)
+                            CELL_VERSION -> input.layout()
                             GRID_VERSION -> input.layout(LEGACY_SCALE)
                             else -> input.legacyLayout(version)
                         },
@@ -59,7 +61,7 @@ internal object WidgetStateCodec {
                 val space = input.readLong()
                 if (version < LIST_VERSION) input.readUTF()
                 val id = input.readInt().also { require(it > HostedWidget.CLOCK_ID) }
-                val cell = if (version == VERSION && input.readBoolean()) {
+                val cell = if (version >= CELL_VERSION && input.readBoolean()) {
                     input.readCell()
                 } else if (version == GRID_VERSION && input.readBoolean()) {
                     input.readCell(LEGACY_SCALE)
@@ -74,9 +76,11 @@ internal object WidgetStateCodec {
         }
     }.getOrDefault(WidgetState())
 
-    private fun DataInputStream.layout(scale: Int = 1): WidgetLayout {
+    private fun DataInputStream.layout(scale: Int = 1, links: Boolean = false): WidgetLayout {
         val widgets = List(count()) {
-            HostedWidget(readInt().also { require(it >= 0) }, readUTF(), readCell(scale))
+            val id = readInt().also { require(links || it >= 0) }
+            val widget = HostedWidget(id, readUTF(), readCell(scale))
+            if (links) widget.copy(url = readUTF().also { require(it.isEmpty() == !widget.isLink) }) else widget
         }
         require(widgets.map { it.id }.distinct().size == widgets.size)
         widgets.forEachIndexed { index, widget ->
@@ -126,7 +130,8 @@ internal object WidgetStateCodec {
 
     private fun DataInputStream.count(): Int = readInt().also { require(it in 0..MAX_ENTRIES) }
 
-    private const val VERSION = 5
+    private const val VERSION = 6
+    private const val CELL_VERSION = 5
     private const val GRID_VERSION = 4
     private const val LEGACY_SCALE = WidgetCell.QUARTER
     private const val LIST_VERSION = 3

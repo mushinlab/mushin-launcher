@@ -14,4 +14,7 @@
     <string name="search_clear_drawing">Hapus gambar</string>
     <string name="menu_rename">Ganti nama</string>
     <string name="search_all_settings">Semua setelan</string>
+    <string name="search_key_space">Spasi</string>
+    <string name="search_key_resize">Ubah ukuran keyboard</string>
+    <string name="search_key_switch">Ganti tata letak, %1$s</string>
 </resources>

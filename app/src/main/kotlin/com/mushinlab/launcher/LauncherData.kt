@@ -9,7 +9,6 @@ import com.mushinlab.launcher.core.model.AppKey
 import com.mushinlab.launcher.core.model.AppOverride
 import com.mushinlab.launcher.core.model.Folder
 import com.mushinlab.launcher.core.model.FolderKeys
-import com.mushinlab.launcher.core.model.GestureAction
 import com.mushinlab.launcher.core.model.HostedWidget
 import com.mushinlab.launcher.core.model.LauncherSettings
 import com.mushinlab.launcher.core.model.ProfileType
@@ -19,7 +18,6 @@ import com.mushinlab.launcher.core.model.SpaceBackground
 import com.mushinlab.launcher.core.model.SpaceType
 import com.mushinlab.launcher.core.model.SwipeDirection
 import com.mushinlab.launcher.core.model.WidgetLayout
-import com.mushinlab.launcher.core.search.Alphabet
 import com.mushinlab.launcher.core.search.SearchIndex
 import com.mushinlab.launcher.core.search.SearchItem
 import com.mushinlab.launcher.feature.home.HomeRow
@@ -33,16 +31,9 @@ import com.mushinlab.launcher.feature.settings.ERR_EMPTY
 import com.mushinlab.launcher.feature.settings.ERR_LONG
 import com.mushinlab.launcher.feature.settings.ERR_TAKEN
 import com.mushinlab.launcher.feature.settings.ERR_WORK
-import com.mushinlab.launcher.feature.settings.EditorItem
-import com.mushinlab.launcher.feature.settings.GestureSummary
-import com.mushinlab.launcher.feature.settings.PickerApp
-import com.mushinlab.launcher.feature.settings.RenamedApp
-import com.mushinlab.launcher.feature.settings.SettingsUiState
-import com.mushinlab.launcher.feature.settings.SpaceSummary
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toImmutableMap
 
 data class LauncherData(
     val spaces: List<Space>,
@@ -208,8 +199,8 @@ internal fun SpaceError.code(): String = when (this) {
 }
 
 internal fun widgetPanels(layout: WidgetLayout): HomeWidgetPanels = HomeWidgetPanels(
-    HomeWidgetPanel(layout.widgets.map { HomeWidgetTile(it.id, it.label, it.cell) }.toImmutableList()),
+    HomeWidgetPanel(layout.widgets.map { HomeWidgetTile(it.id, it.label, it.cell, it.url) }.toImmutableList()),
 )
 
 private fun widgetLayout(panels: HomeWidgetPanels): WidgetLayout =
-    WidgetLayout(panels.top.widgets.map { HostedWidget(it.id, it.label, it.cell) })
+    WidgetLayout(panels.top.widgets.map { HostedWidget(it.id, it.label, it.cell, it.url) })

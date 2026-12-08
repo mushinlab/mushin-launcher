@@ -14,4 +14,7 @@
     <string name="search_clear_drawing">Zeichnung löschen</string>
     <string name="menu_rename">Umbenennen</string>
     <string name="search_all_settings">Alle Einstellungen</string>
+    <string name="search_key_space">Leertaste</string>
+    <string name="search_key_resize">Tastaturgröße ändern</string>
+    <string name="search_key_switch">Layout wechseln, %1$s</string>
 </resources>

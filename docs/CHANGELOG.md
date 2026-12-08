@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.0 — 2026-12-08
+
+### Added
+- Link widget: pick Link in the widget list, type a name and a web address, and a rounded tile with that name opens the address in your browser. Only http and https addresses are accepted.
+- A newly installed app appears first in search, as if you had just opened it.
+
+### Changed
+- The Keep the drawing switch is gone: the shape drawn on the keyboard always fades out after you lift your finger.
+- Back closes an open dialog first instead of the whole settings screen.
+
+### Fixed
+- The PIN screen of the private space takes every touch, so nothing underneath starts by accident; Back cancels it, and a hardware keyboard no longer opens search behind it.
+- The search caret no longer blinks while search is closed, so the idle home screen draws no frames.
+- TalkBack: icon buttons read their name and press as one item, search keyboard keys can be pressed, switches say whether they are on, and messages at the bottom are announced.
+- Switching spaces finishes within two seconds even if the new space is slow to load.
+
 ## 0.17.1 — 2026-12-07
 
 ### Added

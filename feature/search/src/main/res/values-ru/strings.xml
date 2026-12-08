@@ -14,4 +14,7 @@
     <string name="search_clear_drawing">Стереть нарисованное</string>
     <string name="menu_rename">Переименовать</string>
     <string name="search_all_settings">Все настройки</string>
+    <string name="search_key_space">Пробел</string>
+    <string name="search_key_resize">Изменить размер клавиатуры</string>
+    <string name="search_key_switch">Сменить раскладку, %1$s</string>
 </resources>

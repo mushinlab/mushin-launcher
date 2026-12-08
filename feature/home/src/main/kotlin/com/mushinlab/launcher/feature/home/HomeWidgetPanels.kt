@@ -56,8 +56,15 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
-data class HomeWidgetTile(val id: Int, val label: String, val cell: WidgetCell = WidgetCell(0, 0)) {
+data class HomeWidgetTile(
+    val id: Int,
+    val label: String,
+    val cell: WidgetCell = WidgetCell(0, 0),
+    val url: String = "",
+) {
     val isClock: Boolean get() = id == HostedWidget.CLOCK_ID
+
+    val isLink: Boolean get() = id < HostedWidget.CLOCK_ID
 }
 
 @Immutable
@@ -91,6 +98,7 @@ typealias WidgetContent = @Composable (id: Int, height: Dp, maxWidth: Dp) -> Uni
 @Immutable
 internal class PanelSlots(
     val widgets: WidgetContent,
+    val link: @Composable (tile: HomeWidgetTile, editing: Boolean) -> Unit,
     val clock: @Composable (editing: Boolean) -> Unit,
 )
 
@@ -183,7 +191,11 @@ private fun WidgetTile(
             .testTag(key),
     ) {
         Box(Modifier.fillMaxSize().clipToBounds().alpha(if (editing) EDIT_CONTENT_ALPHA else 1f)) {
-            if (tile.isClock) slots.clock(editing) else slots.widgets(tile.id, size.height, size.width)
+            when {
+                tile.isClock -> slots.clock(editing)
+                tile.isLink -> slots.link(tile, editing)
+                else -> slots.widgets(tile.id, size.height, size.width)
+            }
         }
         if (editing) {
             EditFrame(tile, grid, edits, arrange) { offset ->

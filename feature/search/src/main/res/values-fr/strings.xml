@@ -14,4 +14,7 @@
     <string name="search_clear_drawing">Effacer le tracé</string>
     <string name="menu_rename">Renommer</string>
     <string name="search_all_settings">Tous les paramètres</string>
+    <string name="search_key_space">Espace</string>
+    <string name="search_key_resize">Redimensionner le clavier</string>
+    <string name="search_key_switch">Changer de disposition, %1$s</string>
 </resources>

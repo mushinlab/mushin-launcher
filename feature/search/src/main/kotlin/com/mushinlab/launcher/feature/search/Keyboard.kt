@@ -34,6 +34,12 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.TextUnit
@@ -45,9 +51,7 @@ import com.mushinlab.launcher.core.search.KeyboardLayout
 import com.mushinlab.launcher.core.search.KeyboardLayouts
 import com.mushinlab.launcher.core.ui.BrushTrailLayer
 import com.mushinlab.launcher.core.ui.LocalMushinColors
-import com.mushinlab.launcher.core.ui.LocalMushinStroke
 import com.mushinlab.launcher.core.ui.MushinType
-import com.mushinlab.launcher.core.ui.drawVectors
 import com.mushinlab.launcher.core.ui.pressFeedback
 import kotlin.math.roundToInt
 
@@ -62,7 +66,6 @@ fun Keyboard(
     modifier: Modifier = Modifier,
     excludeSystemGestures: Boolean = true,
     drawn: Boolean = false,
-    keepDrawing: Boolean = false,
 ) {
     val density = LocalDensity.current
     val view = LocalView.current
@@ -114,8 +117,7 @@ fun Keyboard(
         keys.forEachIndexed { index, key ->
             KeyboardKey(index, key, state, nextLayoutLabel, KeyDelete(drawn, haptics, actions))
         }
-        GlideTrail(state, keepDrawing, Modifier.matchParentSize().clipToBounds().testTag("glide_trail"))
-        BrushTrailLayer(state.brush, Modifier.matchParentSize().clipToBounds())
+        BrushTrailLayer(state.brush, Modifier.matchParentSize().clipToBounds().testTag("glide_trail"))
         state.bubbleKey?.let { index ->
             keys.getOrNull(index)?.let { DigitBubble(it) }
         }
@@ -133,7 +135,7 @@ private fun KeyboardKey(
     delete: KeyDelete,
 ) {
     if (key.spec.action != KeyAction.BACKSPACE) {
-        KeyView(index, key, state, nextLayoutLabel)
+        KeyView(index, key, state, nextLayoutLabel, delete.actions)
         return
     }
     val density = LocalDensity.current
@@ -148,27 +150,18 @@ private fun KeyboardKey(
 }
 
 @Composable
-private fun GlideTrail(state: KeyboardState, keep: Boolean, modifier: Modifier) {
-    val colors = LocalMushinColors.current
-    val stroke = LocalMushinStroke.current
-    val strokeColor = stroke.color(colors)
-    val strokePx = with(LocalDensity.current) { stroke.width.toPx() }
-    Canvas(modifier) {
-        if (keep) drawVectors(state.vectors, strokeColor, strokePx)
-    }
-}
-
-@Composable
 private fun KeyView(
     index: Int,
     key: KeyGeometry,
     state: KeyboardState,
     nextLayoutLabel: String,
+    actions: KeyboardActions,
 ) {
     val colors = LocalMushinColors.current
     val density = LocalDensity.current
     val pressed by remember(index) { derivedStateOf { state.pressed[index] == true } }
     val label = keyLabel(key.spec, nextLayoutLabel)
+    val description = keyDescription(key.spec, label)
     val size = keyTextSize(key.spec)
     val widthDp = with(density) { key.rect.width.toDp() }
     val heightDp = with(density) { key.rect.height.toDp() }
@@ -179,7 +172,15 @@ private fun KeyView(
             .clip(RoundedCornerShape(KeyboardDimens.radius))
             .background(colors.keyBackground)
             .pressFeedback(pressed)
-            .testTag("key_${key.spec.char ?: key.spec.action?.name}"),
+            .testTag("key_${key.spec.char ?: key.spec.action?.name}")
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                description?.let { contentDescription = it }
+                onClick {
+                    key.spec.press(actions)
+                    true
+                }
+            },
         contentAlignment = Alignment.Center,
     ) {
         BasicText(label, style = MushinType.style(size, colors.textPrimary))
@@ -199,6 +200,25 @@ private fun keyLabel(spec: KeySpec, nextLayoutLabel: String): String = when (spe
     KeyAction.SWITCH_LAYOUT -> nextLayoutLabel
     KeyAction.SPACE, KeyAction.RESIZE, KeyAction.BACKSPACE -> ""
     null -> spec.char?.toString().orEmpty()
+}
+
+@Composable
+private fun keyDescription(spec: KeySpec, label: String): String? = when (spec.action) {
+    KeyAction.SPACE -> stringResource(R.string.search_key_space)
+    KeyAction.RESIZE -> stringResource(R.string.search_key_resize)
+    KeyAction.SWITCH_LAYOUT -> stringResource(R.string.search_key_switch, label)
+    KeyAction.BACKSPACE -> stringResource(R.string.search_backspace)
+    null -> null
+}
+
+private fun KeySpec.press(actions: KeyboardActions) {
+    when (action) {
+        KeyAction.SWITCH_LAYOUT -> actions.onSwitchLayout()
+        KeyAction.SPACE -> actions.onChar(' ')
+        KeyAction.RESIZE -> actions.onResize()
+        KeyAction.BACKSPACE -> actions.onBackspace()
+        null -> char?.let(actions::onChar)
+    }
 }
 
 private fun keyTextSize(spec: KeySpec): TextUnit = when (spec.action) {

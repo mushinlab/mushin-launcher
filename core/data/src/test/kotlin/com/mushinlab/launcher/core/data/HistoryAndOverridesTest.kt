@@ -49,6 +49,21 @@ class HistoryAndOverridesTest {
     }
 
     @Test
+    fun AC_87_9_aNewlyInstalledAppTopsSearchRecentsInEverySpaceWithoutCountingALaunch() = runTest {
+        val spaces = SpaceRepository(rule.db, backgroundScope, rule.clock)
+        val history = HistoryRepository(rule.db, backgroundScope, rule.clock)
+        val ids = spaces.spaces.first { it.isNotEmpty() }.map { it.id }
+        val space = normalId(spaces)
+        history.recordLaunch(maps, space, fromSearch = true)
+        rule.now += 1_000
+        history.recordInstall(listOf(slack), ids)
+        val recents = history.recents.first { it.size == ids.size && it[space]?.size == 2 }
+        assertThat(recents[space].orEmpty().map { it.key }).containsExactly(slack, maps).inOrder()
+        ids.forEach { assertThat(recents[it].orEmpty().first().key).isEqualTo(slack) }
+        assertThat(history.usage.value[slack]).isNull()
+    }
+
+    @Test
     fun usageAndAllRecentsCanBeErased() = runTest {
         val spaces = SpaceRepository(rule.db, backgroundScope, rule.clock)
         val history = HistoryRepository(rule.db, backgroundScope, rule.clock)

@@ -105,7 +105,14 @@ class AppContainer(private val app: Application) {
                 icons.invalidate(event.packageName, event.userSerial)
                 when (event) {
                     is PackageEvent.Removed -> cleaner.onPackageRemoved(event.packageName, event.userSerial)
-                    is PackageEvent.Added -> cleaner.onPackageAdded(event.packageName, event.userSerial)
+
+                    is PackageEvent.Added -> {
+                        cleaner.onPackageAdded(event.packageName, event.userSerial)
+                        val keys = catalog.apps.value.map { it.key }
+                            .filter { it.packageName == event.packageName && it.userSerial == event.userSerial }
+                        history.recordInstall(keys, spaces.spaces.value.map { it.id })
+                    }
+
                     is PackageEvent.Changed -> Unit
                 }
             }

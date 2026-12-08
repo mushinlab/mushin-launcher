@@ -25,4 +25,5 @@
     <string name="private_repeat">Повторите PIN</string>
     <string name="private_wrong">Неверный PIN</string>
     <string name="private_cancel">Отмена</string>
+    <string name="notice_no_browser">Нет приложения, чтобы открыть ссылку</string>
 </resources>

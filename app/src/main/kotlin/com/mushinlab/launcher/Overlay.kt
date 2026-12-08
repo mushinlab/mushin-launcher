@@ -40,6 +40,8 @@ sealed interface LauncherEffect {
 
     data object OpenClock : LauncherEffect
 
+    data class OpenLink(val url: String) : LauncherEffect
+
     data object RequestHomeRole : LauncherEffect
 
     data object OpenNotificationAccess : LauncherEffect

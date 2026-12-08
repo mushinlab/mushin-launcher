@@ -1,7 +1,5 @@
 package com.mushinlab.launcher.feature.search
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -25,7 +23,6 @@ data class SearchChrome(
     val keyboardWidth: Float = 1f,
     val keyboardShift: Float = 0f,
     val keyboardLift: Dp = 0.dp,
-    val keepDrawing: Boolean = false,
 )
 
 interface SearchActions : KeyboardActions, SearchMenuActions, SearchOptionsActions {

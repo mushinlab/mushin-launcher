@@ -103,8 +103,6 @@
 
     <string name="keyboard_layouts">Distribuciones</string>
     <string name="keyboard_haptics">Respuesta háptica</string>
-    <string name="keyboard_keep_drawing">Mantener el dibujo</string>
-    <string name="keyboard_keep_drawing_note">Al levantar el dedo, la forma dibujada se queda en el teclado hasta que se borra la búsqueda.</string>
     <string name="keyboard_gesture_tuning">Escritura gestual</string>
     <string name="keyboard_gesture_shift">Penalización por desvío</string>
     <string name="keyboard_gesture_shift_note">Más baja: un trazo hecho lejos de las letras se reconoce con más facilidad, pero las coincidencias accidentales son más frecuentes. Más alta: hay que ser más preciso. Por defecto, 0,50.</string>
@@ -290,4 +288,10 @@
     <string name="launch_busiest">Más a menudo</string>
     <string name="launch_busiest_none">Aún no se sabe</string>
     <string name="launch_by_space">Por espacio</string>
+    <string name="widgets_link">Enlace</string>
+    <string name="widgets_link_sample">Sitio web</string>
+    <string name="link_name">Nombre</string>
+    <string name="link_address">Dirección</string>
+    <string name="link_address_invalid">Escribe una dirección web, como example.com</string>
+    <string name="link_add">Añadir</string>
 </resources>

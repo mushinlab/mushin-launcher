@@ -6,6 +6,8 @@
 
 A calm, minimalist launcher for Android. One touch to the app you need, and nothing else.
 
+**Website:** [mushinlab.github.io/mushin-launcher](https://mushinlab.github.io/mushin-launcher/)
+
 ## Why Mushin
 
 - **Nothing between you and your phone.** No ads or feeds. Optional widget panels stay out of the way when empty. No data collection and no analytics either: Mushin works fully offline and does not even ask for internet access.

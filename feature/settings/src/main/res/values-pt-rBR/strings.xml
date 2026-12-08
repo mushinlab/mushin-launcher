@@ -103,8 +103,6 @@
 
     <string name="keyboard_layouts">Layouts</string>
     <string name="keyboard_haptics">Resposta tátil</string>
-    <string name="keyboard_keep_drawing">Manter o desenho</string>
-    <string name="keyboard_keep_drawing_note">Depois de levantar o dedo, a forma desenhada fica no teclado até a busca ser apagada.</string>
     <string name="keyboard_gesture_tuning">Digitação por gestos</string>
     <string name="keyboard_gesture_shift">Penalidade de desvio</string>
     <string name="keyboard_gesture_shift_note">Menor: um desenho feito longe das letras é reconhecido com mais facilidade, mas acertos acidentais ficam mais frequentes. Maior: é preciso mais precisão. Padrão: 0,50.</string>
@@ -290,4 +288,10 @@
     <string name="launch_busiest">Com mais frequência</string>
     <string name="launch_busiest_none">Ainda não se sabe</string>
     <string name="launch_by_space">Por espaço</string>
+    <string name="widgets_link">Link</string>
+    <string name="widgets_link_sample">Site</string>
+    <string name="link_name">Nome</string>
+    <string name="link_address">Endereço</string>
+    <string name="link_address_invalid">Digite um endereço web, como example.com</string>
+    <string name="link_add">Adicionar</string>
 </resources>

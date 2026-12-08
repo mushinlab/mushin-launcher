@@ -103,8 +103,6 @@
 
     <string name="keyboard_layouts">Dispositions</string>
     <string name="keyboard_haptics">Retour haptique</string>
-    <string name="keyboard_keep_drawing">Garder le dessin</string>
-    <string name="keyboard_keep_drawing_note">Après avoir levé le doigt, la forme dessinée reste sur le clavier jusqu’à ce que la recherche soit effacée.</string>
     <string name="keyboard_gesture_tuning">Saisie gestuelle</string>
     <string name="keyboard_gesture_shift">Pénalité de décalage</string>
     <string name="keyboard_gesture_shift_note">Plus bas : un tracé fait à côté des lettres est reconnu plus facilement, mais les correspondances accidentelles sont plus fréquentes. Plus haut : il faut être plus précis. Par défaut 0,50.</string>
@@ -290,4 +288,10 @@
     <string name="launch_busiest">Le plus souvent</string>
     <string name="launch_busiest_none">Pas encore connu</string>
     <string name="launch_by_space">Par espace</string>
+    <string name="widgets_link">Lien</string>
+    <string name="widgets_link_sample">Site web</string>
+    <string name="link_name">Nom</string>
+    <string name="link_address">Adresse</string>
+    <string name="link_address_invalid">Saisissez une adresse web, par ex. example.com</string>
+    <string name="link_add">Ajouter</string>
 </resources>

@@ -1,0 +1,7 @@
+• Link widget: a tile with your own name that opens a web address in the browser.
+• A newly installed app appears first in search.
+• The keyboard drawing always fades after you lift your finger; the Keep the drawing switch is gone.
+• Back closes an open dialog before the screen.
+• The private space PIN screen takes every touch and Back cancels it.
+• The search caret no longer animates while search is closed.
+• Icon buttons, keyboard keys, switches and messages work with TalkBack.

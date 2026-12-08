@@ -14,4 +14,7 @@
     <string name="search_clear_drawing">Clear drawing</string>
     <string name="menu_rename">Rename</string>
     <string name="search_all_settings">All settings</string>
+    <string name="search_key_space">Space</string>
+    <string name="search_key_resize">Resize keyboard</string>
+    <string name="search_key_switch">Switch layout, %1$s</string>
 </resources>

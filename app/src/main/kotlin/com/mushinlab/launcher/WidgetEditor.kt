@@ -49,7 +49,7 @@ class WidgetEditor(
         val free = layout.freeCells
         target = cell?.takeIf { it in free } ?: free.firstOrNull() ?: return
         val clock = if (layout.widgets.none { it.isClock }) listOf(WidgetChoice.Clock) else emptyList()
-        choices = clock + compactProviders(context).map { WidgetChoice.Hosted(it) }
+        choices = clock + WidgetChoice.Link + compactProviders(context).map { WidgetChoice.Hosted(it) }
     }
 
     fun dismissChoices() {
@@ -61,6 +61,7 @@ class WidgetEditor(
         choices = null
         when (choice) {
             WidgetChoice.Clock -> panels.append(spaceId, HostedWidget.clock, target)
+            WidgetChoice.Link -> panels.startLink(target)
             is WidgetChoice.Hosted -> bind(spaceId, info = choice.info, cell = target)
         }
     }
@@ -112,7 +113,9 @@ class WidgetEditor(
         if (ids.isEmpty()) return
         val state = repository.loaded.filterNotNull().first()
         val removed = state.layouts.flatMap { (space, layout) ->
-            layout.widgets.filter { !it.isClock && (space !in ids || manager.getAppWidgetInfo(it.id) == null) }
+            layout.widgets.filter {
+                !it.isClock && (space !in ids || (it.isHosted && manager.getAppWidgetInfo(it.id) == null))
+            }
         }
         val removedIds = removed.map { it.id }.toSet()
         repository.update { current ->
@@ -122,7 +125,7 @@ class WidgetEditor(
                 },
             )
         }
-        removed.forEach { host.deleteAppWidgetId(it.id) }
+        removed.filter { it.isHosted }.forEach { host.deleteAppWidgetId(it.id) }
         if (state.pending?.spaceId?.let { it !in ids } == true) cancelPending()
     }
 
@@ -158,6 +161,8 @@ class WidgetEditor(
 
 sealed interface WidgetChoice {
     data object Clock : WidgetChoice
+
+    data object Link : WidgetChoice
 
     data class Hosted(val info: AppWidgetProviderInfo) : WidgetChoice
 }

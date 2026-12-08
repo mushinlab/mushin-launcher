@@ -103,8 +103,6 @@
 
     <string name="keyboard_layouts">Layouts</string>
     <string name="keyboard_haptics">Haptisches Feedback</string>
-    <string name="keyboard_keep_drawing">Zeichnung behalten</string>
-    <string name="keyboard_keep_drawing_note">Nach dem Loslassen bleibt die gezeichnete Form auf der Tastatur, bis die Suche geleert wird.</string>
     <string name="keyboard_gesture_tuning">Wischeingabe</string>
     <string name="keyboard_gesture_shift">Versatzstrafe</string>
     <string name="keyboard_gesture_shift_note">Niedriger: Eine Zeichnung neben den Buchstaben wird leichter erkannt, aber Zufallstreffer werden häufiger. Höher: Du musst genauer zeichnen. Standard 0,50.</string>
@@ -289,4 +287,10 @@
     <string name="launch_busiest">Am häufigsten</string>
     <string name="launch_busiest_none">Noch unbekannt</string>
     <string name="launch_by_space">Nach Bereich</string>
+    <string name="widgets_link">Link</string>
+    <string name="widgets_link_sample">Website</string>
+    <string name="link_name">Name</string>
+    <string name="link_address">Adresse</string>
+    <string name="link_address_invalid">Gib eine Webadresse ein, z. B. example.com</string>
+    <string name="link_add">Hinzufügen</string>
 </resources>

@@ -103,8 +103,6 @@
 
     <string name="keyboard_layouts">Layouts</string>
     <string name="keyboard_haptics">Haptic feedback</string>
-    <string name="keyboard_keep_drawing">Keep the drawing</string>
-    <string name="keyboard_keep_drawing_note">After you lift your finger, the shape you drew stays on the keyboard until the query is cleared.</string>
     <string name="keyboard_gesture_tuning">Swipe typing</string>
     <string name="keyboard_gesture_shift">Shift penalty</string>
     <string name="keyboard_gesture_shift_note">Lower: a drawing made away from the letters is recognised more easily, but accidental matches get more frequent. Higher: you need to be more precise. Default 0.50.</string>
@@ -290,4 +288,10 @@
     <string name="launch_busiest">Most often</string>
     <string name="launch_busiest_none">Not known yet</string>
     <string name="launch_by_space">By space</string>
+    <string name="widgets_link">Link</string>
+    <string name="widgets_link_sample">Website</string>
+    <string name="link_name">Name</string>
+    <string name="link_address">Address</string>
+    <string name="link_address_invalid">Enter a web address, like example.com</string>
+    <string name="link_add">Add</string>
 </resources>

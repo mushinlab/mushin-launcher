@@ -1,17 +1,21 @@
 package com.mushinlab.launcher
 
 import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
@@ -62,6 +66,49 @@ class WidgetsUiTest : LauncherUiTestBase() {
     }
 
     @Test
+    fun AC_87_2_aLinkIsAddedFromThePickerWithTheNameAndAddressTheUserTypes() {
+        rule.onNodeWithTag("home_edit").performClick()
+        rule.onNodeWithTag("add_widget").performClick()
+        rule.onNodeWithTag("widget_choice_0").performClick()
+        rule.onNodeWithTag("dialog_button_1").assertIsNotEnabled()
+        rule.onNodeWithTag("link_name").performTextInput("Docs")
+        rule.onNodeWithTag("link_address").performTextInput("ftp://docs.org")
+        rule.onNodeWithTag("dialog_button_1").assertIsNotEnabled()
+        rule.onNodeWithTag("link_address").performTextClearance()
+        rule.onNodeWithTag("link_address").performTextInput("example.org")
+        rule.onNodeWithTag("dialog_button_1").performClick()
+        rule.waitUntil(5_000) { layout().widgets.any { it.isLink } }
+        val link = layout().widgets.first { it.isLink }
+        assertThat(link.label).isEqualTo("Docs")
+        assertThat(link.url).isEqualTo("https://example.org")
+        assertThat(link.cell.columnSpan to link.cell.rowSpan).isEqualTo(HostedWidget.linkSpan.columnSpan to 2)
+        rule.onNodeWithTag("dialog").assertDoesNotExist()
+        rule.onNodeWithTag("home_edit").performClick()
+        rule.onNodeWithTag("link_${link.id}", useUnmergedTree = true).assertIsDisplayed()
+        screenshot("link")
+    }
+
+    @Test
+    fun AC_87_3_tappingALinkLeavesTheLauncherForTheBrowser() {
+        runBlocking {
+            container.widgets.update {
+                WidgetState(
+                    mapOf(normalId to WidgetLayout(listOf(HostedWidget(-1, "Site", HostedWidget.linkSpan, URL)))),
+                )
+            }
+        }
+        rule.waitUntil(5_000) { rule.activity.launcher.home.value.widgetPanels.top.widgets.any { it.isLink } }
+        rule.onNodeWithTag("link_-1", useUnmergedTree = true).assertIsDisplayed().performClick()
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        rule.waitUntil(10_000) {
+            automation.rootInActiveWindow?.packageName?.toString().let {
+                it != null && it != rule.activity.packageName
+            } ||
+                rule.activity.launcher.navigator.notice != null
+        }
+    }
+
+    @Test
     fun AC_83_5_draggingAWidgetPastHalfwayIntoTheTopTrashStripRemovesIt() {
         rule.onNodeWithTag("home_edit").performClick()
         rule.onNodeWithTag("widget_trash").assertDoesNotExist()
@@ -103,8 +150,10 @@ class WidgetsUiTest : LauncherUiTestBase() {
         val choices = rule.activity.launcher.widgets.choices.orEmpty()
         assertThat(choices).isNotEmpty()
         assertThat(choices).doesNotContain(WidgetChoice.Clock)
-        assertThat(choices.all { it is WidgetChoice.Hosted && fitsCompactWidget(rule.activity, it.info) }).isTrue()
-        assertThat(choices.size).isLessThan(AppWidgetManager.getInstance(rule.activity).installedProviders.size)
+        assertThat(choices.first()).isEqualTo(WidgetChoice.Link)
+        val hosted = choices.drop(1)
+        assertThat(hosted.all { it is WidgetChoice.Hosted && fitsCompactWidget(rule.activity, it.info) }).isTrue()
+        assertThat(hosted.size).isLessThan(AppWidgetManager.getInstance(rule.activity).installedProviders.size)
         screenshot("picker")
         androidx.test.espresso.Espresso.pressBack()
         rule.waitForIdle()
@@ -116,11 +165,12 @@ class WidgetsUiTest : LauncherUiTestBase() {
 
     @Test
     fun AC_39_3_addRemoveAndRecreateRealWidget() {
-        val index = compactProviders(rule.activity).indexOfFirst { it.configure == null }
+        val providers = compactProviders(rule.activity)
+        val index = providers.indexOfFirst { it.configure == null }
         assertThat(index).isAtLeast(0)
         rule.onNodeWithTag("home_edit").performClick()
         rule.onNodeWithTag("add_widget").performClick()
-        chooseWidget(index)
+        chooseWidget(providers[index])
         rule.waitUntil(10_000) { layout().widgets.any { !it.isClock } }
         val widget = layout().widgets.first { !it.isClock }
         rule.onNodeWithTag("widget_${widget.id}").assertIsDisplayed()
@@ -141,7 +191,7 @@ class WidgetsUiTest : LauncherUiTestBase() {
         assertThat(index).isAtLeast(0)
         rule.onNodeWithTag("home_edit").performClick()
         rule.onNodeWithTag("add_widget").performClick()
-        chooseWidget(index)
+        chooseWidget(providers[index])
         rule.waitUntil(10_000) { layout().widgets.any { !it.isClock } }
         val cell = layout().widgets.first { !it.isClock }.cell
         assertThat(cell.columnSpan * cell.rowSpan).isGreaterThan(1)
@@ -237,7 +287,7 @@ class WidgetsUiTest : LauncherUiTestBase() {
         assertThat(index).isAtLeast(0)
         rule.onNodeWithTag("home_edit").performClick()
         rule.onNodeWithTag("add_widget").performClick()
-        chooseWidget(index)
+        chooseWidget(providers[index])
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         rule.waitUntil(10_000) {
             automation.rootInActiveWindow?.packageName?.toString() == providers[index].configure.packageName
@@ -292,6 +342,12 @@ class WidgetsUiTest : LauncherUiTestBase() {
         return widgets
     }
 
+    private fun chooseWidget(info: AppWidgetProviderInfo) {
+        val index = rule.activity.launcher.widgets.choices.orEmpty()
+            .indexOfFirst { it is WidgetChoice.Hosted && it.info.provider == info.provider }
+        chooseWidget(index)
+    }
+
     private fun chooseWidget(index: Int) {
         val card = hasTestTag("widget_choice_$index")
         val group = SemanticsMatcher("widget group") {
@@ -314,5 +370,9 @@ class WidgetsUiTest : LauncherUiTestBase() {
         file.outputStream().use {
             automation.takeScreenshot().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
         }
+    }
+
+    private companion object {
+        const val URL = "https://example.org"
     }
 }

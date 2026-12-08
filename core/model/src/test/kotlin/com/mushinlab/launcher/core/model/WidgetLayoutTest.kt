@@ -10,6 +10,23 @@ class WidgetLayoutTest {
     private val d = HostedWidget(4, "d", WidgetCell(4, 4, 4, 4))
 
     @Test
+    fun AC_87_2_aNewLinkTakesAnIdBelowEveryWidgetInAnySpace() {
+        val first = HostedWidget.link(listOf(WidgetLayout(listOf(a, HostedWidget.clock))), "Mail", "https://m.org")
+        assertThat(first.id).isEqualTo(-1)
+        assertThat(first.isLink).isTrue()
+        assertThat(first.isHosted).isFalse()
+        assertThat(first.cell).isEqualTo(HostedWidget.linkSpan)
+        val second = HostedWidget.link(
+            listOf(WidgetLayout(listOf(first)), WidgetLayout(listOf(b))),
+            "B",
+            "https://b.org",
+        )
+        assertThat(second.id).isEqualTo(-2)
+        assertThat(a.isHosted).isTrue()
+        assertThat(HostedWidget.clock.isLink).isFalse()
+    }
+
+    @Test
     fun cellsStayInsideTheEightByEightGrid() {
         assertThat(WidgetCell(7, 7).fits).isTrue()
         assertThat(WidgetCell(0, 0, 8, 8).fits).isTrue()

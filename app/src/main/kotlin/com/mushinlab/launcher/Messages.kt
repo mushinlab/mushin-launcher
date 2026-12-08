@@ -32,6 +32,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -174,6 +176,7 @@ internal fun NoticeBar(notice: Notice, top: Boolean, onDismiss: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .background(colors.surface)
+            .semantics { liveRegion = LiveRegionMode.Polite }
             .testTag("notice")
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

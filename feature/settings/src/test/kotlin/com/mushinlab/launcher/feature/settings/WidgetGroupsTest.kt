@@ -16,4 +16,16 @@ class WidgetGroupsTest {
             .containsExactly(listOf(2), listOf(1), listOf(0, 3))
             .inOrder()
     }
+
+    @Test
+    fun AC_87_2_theLinkKeepsTheLauncherGroupFirstWhenTheClockIsAlreadyPlaced() {
+        val widgets = listOf(
+            WidgetLabel(0, "", app = "Mushin Launcher", link = true),
+            WidgetLabel(1, "Day", app = "calendar"),
+            WidgetLabel(2, "Forecast", app = "Amber"),
+        )
+        assertThat(widgetGroups(widgets).map { group -> group.map { it.id } })
+            .containsExactly(listOf(0), listOf(2), listOf(1))
+            .inOrder()
+    }
 }

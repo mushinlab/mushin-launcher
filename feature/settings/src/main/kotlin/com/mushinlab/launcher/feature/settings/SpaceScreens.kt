@@ -1,7 +1,6 @@
 package com.mushinlab.launcher.feature.settings
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -10,8 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import com.mushinlab.launcher.core.model.PalettePreset
-import com.mushinlab.launcher.core.model.Palettes
 import com.mushinlab.launcher.core.model.SpaceLimits
 import com.mushinlab.launcher.core.model.SpaceType
 import com.mushinlab.launcher.core.ui.LocalMushinColors

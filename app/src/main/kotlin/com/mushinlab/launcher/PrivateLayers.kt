@@ -1,5 +1,6 @@
 package com.mushinlab.launcher
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -36,8 +38,9 @@ internal fun PrivateGateLayer(vm: LauncherViewModel) {
     val gate by vm.privateSpace.gate.collectAsStateWithLifecycle()
     val current = gate ?: return
     val colors = LocalMushinColors.current
+    BackHandler(onBack = vm.privateSpace::cancel)
     Box(
-        Modifier.zIndex(7f).fillMaxSize().background(colors.background.copy(alpha = SCRIM)),
+        Modifier.zIndex(7f).fillMaxSize().blockTouches().background(colors.background.copy(alpha = SCRIM)),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -133,8 +136,14 @@ internal fun PrivateHintLayer(vm: LauncherViewModel) {
     if (onboarding != true || settings.privateHintSeen) return
     PrivateIntro(
         onDone = { vm.preferences.update { it.copy(privateHintSeen = true) } },
-        modifier = Modifier.zIndex(7f),
+        modifier = Modifier.zIndex(7f).blockTouches(),
     )
+}
+
+private fun Modifier.blockTouches(): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) awaitPointerEvent()
+    }
 }
 
 private val CARD_MARGIN = 24.dp

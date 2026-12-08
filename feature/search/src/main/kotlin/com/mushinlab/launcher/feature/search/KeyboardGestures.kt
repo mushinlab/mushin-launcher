@@ -185,7 +185,6 @@ private class KeyboardGestureHandler(
             PressMode.GLIDE -> {
                 val vertices = Shapes.vectorize(press.timed, thresholds.vectorTolerance, thresholds.dwellRadius)
                 state.trail.clear()
-                state.vectors = vertices
                 if (!callbacks.glide(press.points, vertices)) callbacks.haptic(HapticFeedbackConstants.REJECT)
             }
 

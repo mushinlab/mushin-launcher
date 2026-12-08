@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import com.mushinlab.launcher.core.model.AppKey
 import com.mushinlab.launcher.feature.search.SearchController
 import com.mushinlab.launcher.feature.search.SearchMode
+import com.mushinlab.launcher.feature.settings.OpenDialogs
 import com.mushinlab.launcher.feature.settings.SettingsRoute
 import com.mushinlab.launcher.feature.settings.SettingsStack
 
@@ -70,6 +71,7 @@ class LauncherNavigator(
     }
 
     fun handleBack() {
+        if (OpenDialogs.dismissTop()) return
         when {
             renameTarget != null -> renameTarget = null
 

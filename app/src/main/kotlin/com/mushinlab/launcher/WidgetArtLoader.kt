@@ -32,7 +32,7 @@ internal class WidgetArtLoader(private val context: Context, private val choices
     override suspend fun appIcon(id: Int): ImageBitmap? = withContext(Dispatchers.IO) {
         val packageName = when (val choice = choices.getOrNull(id)) {
             is WidgetChoice.Hosted -> choice.info.provider.packageName
-            WidgetChoice.Clock -> context.packageName
+            WidgetChoice.Clock, WidgetChoice.Link -> context.packageName
             null -> return@withContext null
         }
         runCatching { context.packageManager.getApplicationIcon(packageName).scaled() }.getOrNull()

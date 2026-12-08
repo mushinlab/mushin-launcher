@@ -149,6 +149,33 @@ class HistoryRepository(
         }
     }
 
+    /**
+     * Puts the activities [keys] of a newly installed package on top of the search recents of every space in
+     * [spaceIds], as if they had just been launched from search; launch counts and usage stay unchanged.
+     */
+    suspend fun recordInstall(keys: Collection<AppKey>, spaceIds: Collection<Long>) {
+        if (keys.isEmpty()) return
+        val now = clock()
+        db.withTransaction {
+            spaceIds.forEach { spaceId ->
+                keys.forEach { key ->
+                    val recent = recentDao.get(spaceId, key.packageName, key.activityName, key.userSerial)
+                    recentDao.upsert(
+                        SearchRecentEntity(
+                            spaceId = spaceId,
+                            packageName = key.packageName,
+                            activityName = key.activityName,
+                            userSerial = key.userSerial,
+                            lastLaunchedAt = now,
+                            launchCount = recent?.launchCount ?: 0,
+                        ),
+                    )
+                }
+                recentDao.trim(spaceId, SpaceLimits.RECENTS_PER_SPACE)
+            }
+        }
+    }
+
     suspend fun clearRecents(spaceId: Long) {
         recentDao.clear(spaceId)
     }

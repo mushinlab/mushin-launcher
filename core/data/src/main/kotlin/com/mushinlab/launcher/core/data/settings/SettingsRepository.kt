@@ -124,7 +124,6 @@ class SettingsRepository(
         internal val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         internal val GESTURE_INPUT = booleanPreferencesKey("gesture_input")
         internal val LEARN_HINTS = booleanPreferencesKey("learn_hints")
-        internal val KEEP_GLIDE_DRAWING = booleanPreferencesKey("keep_glide_drawing")
         internal val SPACE_SCHEDULE = stringPreferencesKey("space_schedule")
 
         internal fun decode(prefs: Preferences, defaultLayouts: List<String>): LauncherSettings {
@@ -151,7 +150,6 @@ class SettingsRepository(
                 keyboardLayouts = layouts,
                 activeKeyboardLayout = prefs.valueOr(KB_ACTIVE_LAYOUT, layouts.first()),
                 keyboardHaptics = prefs.valueOr(KB_HAPTICS, defaults.keyboardHaptics),
-                keepGlideDrawing = prefs.valueOr(KEEP_GLIDE_DRAWING, defaults.keepGlideDrawing),
                 keyboardWidth = prefs.finiteOr(KB_WIDTH, defaults.keyboardWidth)
                     .coerceIn(KeyboardFit.WIDTH_MIN, KeyboardFit.WIDTH_MAX),
                 keyboardShift = prefs.finiteOr(KB_SHIFT, defaults.keyboardShift)
@@ -195,7 +193,6 @@ class SettingsRepository(
             prefs[KB_LAYOUTS] = settings.keyboardLayouts.joinToString(",")
             prefs[KB_ACTIVE_LAYOUT] = settings.activeKeyboardLayout
             prefs[KB_HAPTICS] = settings.keyboardHaptics
-            prefs[KEEP_GLIDE_DRAWING] = settings.keepGlideDrawing
             prefs[KB_WIDTH] = settings.keyboardWidth
             prefs[KB_SHIFT] = settings.keyboardShift
             prefs[KB_LIFT] = settings.keyboardLift

@@ -3,7 +3,9 @@ package com.mushinlab.launcher
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -81,6 +83,20 @@ class PrivateSpaceUiTest : LauncherUiTestBase() {
     }
 
     private val privateSpace get() = container.spaces.spaces.value.first { it.type == SpaceType.PRIVATE }
+
+    @Test
+    fun AC_87_7_thePinScreenTakesEveryTouchAndBackCancelsIt() {
+        val bar = rule.onNodeWithTag("home_bar").fetchSemanticsNode().boundsInRoot
+        openPrivateWithSwipe()
+        rule.onNodeWithTag("private_pin").assertIsDisplayed()
+        rule.onRoot().performTouchInput { click(bar.center) }
+        rule.waitForIdle()
+        assertThat(rule.activity.launcher.navigator.overlay).isEqualTo(Overlay.None)
+        rule.onNodeWithTag("private_pin").assertIsDisplayed()
+        androidx.test.espresso.Espresso.pressBack()
+        rule.onNodeWithTag("private_pin").assertDoesNotExist()
+        assertThat(container.settings.settings.value.currentSpaceId).isEqualTo(normalId)
+    }
 
     private fun openPrivateWithSwipe() {
         rule.onNodeWithTag("home_bar").performClick()

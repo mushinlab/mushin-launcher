@@ -25,4 +25,5 @@
     <string name="private_repeat">Repite el PIN</string>
     <string name="private_wrong">PIN incorrecto</string>
     <string name="private_cancel">Cancelar</string>
+    <string name="notice_no_browser">Ninguna app puede abrir este enlace</string>
 </resources>

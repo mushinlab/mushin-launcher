@@ -5,7 +5,13 @@ import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.ImageBitmap
 
 @Immutable
-data class WidgetLabel(val id: Int, val label: String, val app: String? = null, val clock: Boolean = false)
+data class WidgetLabel(
+    val id: Int,
+    val label: String,
+    val app: String? = null,
+    val clock: Boolean = false,
+    val link: Boolean = false,
+)
 
 @Stable
 interface WidgetArt {

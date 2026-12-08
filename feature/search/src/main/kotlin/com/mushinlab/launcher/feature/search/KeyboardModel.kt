@@ -114,13 +114,11 @@ class KeyboardState {
     val trail = mutableStateListOf<Offset>()
     val brush = mutableStateListOf<BrushPoint>()
     val dwells = mutableStateListOf<Offset>()
-    var vectors by mutableStateOf<List<ShapeVertex>>(emptyList())
 
     fun clearDrawing() {
         trail.clear()
         brush.clear()
         dwells.clear()
-        vectors = emptyList()
     }
 }
 

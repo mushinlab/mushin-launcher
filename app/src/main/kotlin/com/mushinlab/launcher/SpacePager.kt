@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Immutable
 data class SpacePage(
@@ -110,10 +111,12 @@ class SpacePager(
 
     suspend fun commit(id: Long) {
         container.settings.update { it.copy(currentSpaceId = id) }
-        combine(home, background, data) { state, image, d ->
-            val shown = state.spaceId == id && image.spaceId == id
-            shown || d?.spaces?.none { it.id == id } == true
-        }.first { it }
+        withTimeoutOrNull(COMMIT_TIMEOUT_MS) {
+            combine(home, background, data) { state, image, d ->
+                val shown = state.spaceId == id && image.spaceId == id
+                shown || d?.spaces?.none { it.id == id } == true
+            }.first { it }
+        }
     }
 
     fun done() {
@@ -150,3 +153,5 @@ class SpacePager(
         const val HOME_ICON_DP = 28f
     }
 }
+
+private const val COMMIT_TIMEOUT_MS = 2_000L

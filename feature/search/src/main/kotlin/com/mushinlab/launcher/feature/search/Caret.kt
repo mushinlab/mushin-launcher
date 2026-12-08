@@ -15,7 +15,12 @@ import com.mushinlab.launcher.core.ui.Motion
 import com.mushinlab.launcher.core.ui.MushinType
 
 @Composable
-internal fun Caret() {
+internal fun Caret(blink: Boolean = true) {
+    if (blink) BlinkingCaret() else CaretMark { 1f }
+}
+
+@Composable
+private fun BlinkingCaret() {
     val visibility = rememberInfiniteTransition(label = "caret").animateFloat(
         initialValue = 1f,
         targetValue = 1f,
@@ -29,10 +34,15 @@ internal fun Caret() {
         ),
         label = "caret_alpha",
     )
+    CaretMark { visibility.value }
+}
+
+@Composable
+private fun CaretMark(alpha: () -> Float) {
     BasicText(
         "▏",
         style = MushinType.style(SearchDimens.queryTextSize, LocalMushinColors.current.accent, FontWeight.Light),
-        modifier = Modifier.graphicsLayer { alpha = visibility.value }.testTag("caret"),
+        modifier = Modifier.graphicsLayer { this.alpha = alpha() }.testTag("caret"),
     )
 }
 

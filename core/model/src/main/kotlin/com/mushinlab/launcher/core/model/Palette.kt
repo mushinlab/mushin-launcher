@@ -6,7 +6,8 @@ enum class PalettePreset { GRAPHITE, NAVY, PAPER, MOSS, NIGHT, SAND, LAGOON, PLU
 /**
  * Colors of a space as opaque ARGB ints.
  *
- * [zebraA] and [zebraB] alternate between list rows, [surface] is the popup background, [keyBackground] and
+ * [zebraA] fills every list row; [zebraB] stays stored for custom palettes but is not drawn (ADR-0065).
+ * [surface] is the popup background, [keyBackground] and
  * [keyPressed] color keyboard keys and pressed rows. [isDark] selects light system bar icons.
  */
 data class Palette(

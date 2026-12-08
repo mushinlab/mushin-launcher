@@ -175,6 +175,17 @@ class SpacesUiTest : LauncherUiTestBase() {
     }
 
     @Test
+    fun AC_87_6_backClosesTheOpenDialogAndKeepsTheScreen() {
+        openSpaces()
+        rule.onNodeWithTag("space_rename_$normalId").performClick()
+        rule.onNodeWithTag("text_input").assertIsDisplayed()
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
+        androidx.test.espresso.Espresso.pressBack()
+        rule.onNodeWithTag("text_input").assertDoesNotExist()
+        rule.onNodeWithTag("space_rename_$normalId").assertIsDisplayed()
+    }
+
+    @Test
     fun AC_49_2_normalSpaceCanBeRenamedButNotDeleted() {
         val original = container.spaces.spaces.value.first { it.id == normalId }.name
         openSpaces()

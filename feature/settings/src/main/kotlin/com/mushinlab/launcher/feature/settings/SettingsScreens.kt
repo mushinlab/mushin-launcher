@@ -1,10 +1,8 @@
 package com.mushinlab.launcher.feature.settings
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,9 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,10 +86,6 @@ internal fun KeyboardSettingsScreen(
         ToggleRow(stringResource(R.string.keyboard_haptics), s.keyboardHaptics, tag = "kb_haptics") { v ->
             preferences.updateSettings { it.copy(keyboardHaptics = v) }
         }
-        ToggleRow(stringResource(R.string.keyboard_keep_drawing), s.keepGlideDrawing, tag = "kb_keep_drawing") { v ->
-            preferences.updateSettings { it.copy(keepGlideDrawing = v) }
-        }
-        NoteText(stringResource(R.string.keyboard_keep_drawing_note))
         NavRow(
             stringResource(R.string.settings_advanced),
             summary = stringResource(R.string.keyboard_gesture_tuning),

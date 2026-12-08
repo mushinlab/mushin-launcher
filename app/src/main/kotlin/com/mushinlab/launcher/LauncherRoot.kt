@@ -290,6 +290,8 @@ private fun homeActions(vm: LauncherViewModel, density: Density, pager: SpacePag
 
     override fun onRemoveWidget(id: Int) = vm.widgets.panels.remove(id)
 
+    override fun onOpenLink(url: String) = vm.request(LauncherEffect.OpenLink(url))
+
     override fun onEditFolder(folderId: Long) {
         navigator.openSettings(SettingsRoute.HomeFolder(folderId))
     }

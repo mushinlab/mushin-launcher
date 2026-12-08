@@ -25,4 +25,5 @@
     <string name="private_repeat">Ulangi PIN</string>
     <string name="private_wrong">PIN salah</string>
     <string name="private_cancel">Batal</string>
+    <string name="notice_no_browser">Tidak ada aplikasi untuk membuka tautan ini</string>
 </resources>

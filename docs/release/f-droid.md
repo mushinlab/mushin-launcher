@@ -11,7 +11,7 @@
 В метаданных указаны `Binaries` и `AllowedAPKSigningKeys`. F-Droid соберёт APK сам, сравнит его с APK из GitHub Releases и, если они совпадают, опубликует APK с нашей подписью. Тогда пользователи могут переходить между F-Droid, GitHub и Obtainium без переустановки. Если сборки на сервере F-Droid не совпадут (другая JDK, другая ОС), F-Droid сообщит об этом в merge request; тогда либо чиним расхождение, либо убираем эти два поля, и F-Droid подписывает своим ключом.
 
 ## Файл для fdroiddata
-`metadata/com.mushinlab.launcher.yml`. `commit` — полный хеш коммита тега `v0.5.1`, вписывается после релиза.
+`metadata/com.mushinlab.launcher.yml`. `commit` — полный хеш коммита тега последнего релиза (сейчас `v1.0.0`), вписывается перед подачей.
 
 ```yaml
 Categories:
@@ -30,9 +30,9 @@ Repo: https://github.com/mushinlab/mushin-launcher.git
 Binaries: https://github.com/mushinlab/mushin-launcher/releases/download/v%v/mushin-launcher-%v.apk
 
 Builds:
-  - versionName: 0.5.1
-    versionCode: 8
-    commit: <хеш коммита v0.5.1>
+  - versionName: 1.0.0
+    versionCode: 33
+    commit: <хеш коммита v1.0.0>
     subdir: app
     gradle:
       - yes
@@ -41,12 +41,12 @@ AllowedAPKSigningKeys: 50547d7843aa0a87fae34ce20a283aa5b14f470505cb981b2aa287162
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.5.1
-CurrentVersionCode: 8
+CurrentVersion: 1.0.0
+CurrentVersionCode: 33
 ```
 
 ## Порядок подачи
-1. Выпустить 0.5.1 обычным порядком релиза (тег `v0.5.1`, APK `mushin-launcher-0.5.1.apk` в GitHub Releases).
+1. Дождаться 2027-01-03: правило F-Droid требует не меньше трёх месяцев активной разработки (первый коммит 2026-10-03), из-за него закрыт MR 54840. Взять последний релиз (тег `v<версия>`, APK `mushin-launcher-<версия>.apk` в GitHub Releases).
 2. Войти на gitlab.com через GitHub, сделать форк `fdroid/fdroiddata`, ветку `com.mushinlab.launcher`.
 3. Положить файл выше в `metadata/com.mushinlab.launcher.yml`, вписать хеш коммита.
 4. Закоммитить с сообщением `New App: com.mushinlab.launcher`, запушить в форк — CI форка соберёт приложение и проверит метаданные.
