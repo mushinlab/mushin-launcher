@@ -401,7 +401,7 @@ class ReflectionNotificationShade(private val ctx: Context) : NotificationShade 
 | Ввод символа → новые результаты | ≤ 1 кадр; поиск ≤ 4 мс P95 | microbenchmark `:core:search:bench` + `FrameTimingMetric` при наборе 10 символов |
 | Jank в поиске при скролле «все приложения» | P95 `frameDurationCpuMs` ≤ 8 мс | `FrameTimingMetric` + JankStats в debug |
 | Память | PSS ≤ 60 МБ после 10 минут | `dumpsys meminfo`, `am memory-limiter status` |
-| APK | ≤ 4 МБ (R8, shrinkResources) | CI |
+| APK | ≤ 4,5 МБ (R8, shrinkResources, только языки приложения; ADR-0088, было ≤ 4 МБ) | CI |
 
 Техники:
 

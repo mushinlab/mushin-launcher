@@ -42,6 +42,9 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    androidResources {
+        localeFilters += listOf("en", "ru", "es", "pt-rBR", "de", "fr", "in")
+    }
     dependenciesInfo {
         includeInApk = false
     }

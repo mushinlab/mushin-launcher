@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- The APK carries only the seven languages of the app, which makes it about 150 KB smaller.
+
 ## 1.0.0 — 2026-12-08
 
 ### Added

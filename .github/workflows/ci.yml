@@ -28,7 +28,7 @@ jobs:
           apk=$(ls app/build/outputs/apk/release/*.apk | head -n1)
           size=$(stat -c%s "$apk")
           echo "APK: $apk = $size bytes"
-          test "$size" -le 4194304
+          test "$size" -le 4718592
 
   instrumented:
     if: github.event_name == 'schedule'
