@@ -11,7 +11,7 @@
 В метаданных указаны `Binaries` и `AllowedAPKSigningKeys`. F-Droid соберёт APK сам, сравнит его с APK из GitHub Releases и, если они совпадают, опубликует APK с нашей подписью. Тогда пользователи могут переходить между F-Droid, GitHub и Obtainium без переустановки. Если сборки на сервере F-Droid не совпадут (другая JDK, другая ОС), F-Droid сообщит об этом в merge request; тогда либо чиним расхождение, либо убираем эти два поля, и F-Droid подписывает своим ключом.
 
 ## Файл для fdroiddata
-`metadata/com.mushinlab.launcher.yml`. `commit` — полный хеш коммита тега последнего релиза (сейчас `v1.0.0`), вписывается перед подачей.
+`metadata/com.mushinlab.launcher.yml`. `commit` — полный хеш коммита тега последнего релиза (сейчас `v1.0.1`), вписывается перед подачей.
 
 ```yaml
 Categories:
@@ -30,9 +30,9 @@ Repo: https://github.com/mushinlab/mushin-launcher.git
 Binaries: https://github.com/mushinlab/mushin-launcher/releases/download/v%v/mushin-launcher-%v.apk
 
 Builds:
-  - versionName: 1.0.0
-    versionCode: 33
-    commit: <хеш коммита v1.0.0>
+  - versionName: 1.0.1
+    versionCode: 34
+    commit: <хеш коммита v1.0.1>
     subdir: app
     gradle:
       - yes
@@ -41,8 +41,8 @@ AllowedAPKSigningKeys: 50547d7843aa0a87fae34ce20a283aa5b14f470505cb981b2aa287162
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.0.0
-CurrentVersionCode: 33
+CurrentVersion: 1.0.1
+CurrentVersionCode: 34
 ```
 
 ## Порядок подачи
