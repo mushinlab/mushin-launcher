@@ -38,6 +38,7 @@ import androidx.compose.ui.zIndex
 import com.mushinlab.launcher.core.model.HomeListOffset
 import com.mushinlab.launcher.core.ui.LocalMushinColors
 import com.mushinlab.launcher.core.ui.Motion
+import com.mushinlab.launcher.core.ui.MushinColors
 import com.mushinlab.launcher.core.ui.MushinType
 import com.mushinlab.launcher.feature.home.gesture.RowRegistry
 
@@ -99,7 +100,7 @@ internal fun HomeColumn(
                 )
                 Column(Modifier.fillMaxWidth()) {
                     Spacer(Modifier.height(HomeDimens.barGap))
-                    Column(Modifier.fillMaxWidth().background(colors.background.copy(alpha = BAR_PANEL_ALPHA))) {
+                    Column(Modifier.fillMaxWidth().background(barPanel(colors, hasBackground, rowColor))) {
                         HomeBar(state, editing, registry, actions.value)
                         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                     }
@@ -210,6 +211,9 @@ private fun rememberListPlacement(state: HomeUiState, rowHeight: Dp): ListPlacem
         handleHeightPx = (HANDLE_HEIGHT + HANDLE_LIST_GAP).roundToPx(),
     )
 }
+
+private fun barPanel(colors: MushinColors, hasBackground: Boolean, rowColor: (Int) -> Color): Color =
+    if (hasBackground) rowColor(0) else colors.background.copy(alpha = BAR_PANEL_ALPHA)
 
 private const val BAR_PANEL_ALPHA = 0.5f
 private const val HIDDEN_LIST_ALPHA = 0.04f
