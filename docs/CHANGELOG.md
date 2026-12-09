@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- The animations in Settings → Tips and in the first-run tour now draw the home screen as it looks today: rows as rounded tiles, the drag handle and the add tile with folder and plus, the red remove tile, the bottom bar and edit tools with the real icons, the keyboard with EN, backspace and space keys, and the Gesture input switch before adding a gesture. The tip texts name the Aa and + buttons.
 - The APK carries only the seven languages of the app, which makes it about 150 KB smaller.
 
 ## 1.0.0 — 2026-12-08

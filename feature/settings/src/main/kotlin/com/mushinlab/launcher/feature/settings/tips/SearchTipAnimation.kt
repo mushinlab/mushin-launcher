@@ -22,7 +22,8 @@ internal fun SearchTipAnimation(modifier: Modifier = Modifier) {
     val text = rememberMiniText()
     val apps = stringArrayResource(R.array.tip_apps).toList()
     val labels = remember(text, apps) { SearchLabels(text, apps) }
-    TipCanvas(LOOP_MS, STILL_MS, modifier) { time -> drawSearchTip(time, colors, labels) }
+    val icons = rememberMiniIcons()
+    TipCanvas(LOOP_MS, STILL_MS, modifier) { time -> drawSearchTip(time, colors, icons, labels) }
 }
 
 @Immutable
@@ -39,14 +40,14 @@ private class SearchLabels(text: MiniText, apps: List<String>) {
     val clock = text.of(CLOCK_TEXT, Scene.CLOCK_SIZE)
 }
 
-private fun DrawScope.drawSearchTip(time: Float, colors: MushinColors, labels: SearchLabels) {
+private fun DrawScope.drawSearchTip(time: Float, colors: MushinColors, icons: MiniIcons, labels: SearchLabels) {
     val open = ease(time, SWIPE_TO, SWIPE_TO + SLIDE_MS)
     val typed = Taps.count { time >= it + SWITCH_DELAY }
     val launch = ease(time, TAP_RESULT + SLIDE_DELAY, TAP_RESULT + SLIDE_DELAY + SLIDE_MS)
     scene(colors, loopFade(time, LOOP_MS)) {
         clockFace(colors, labels.clock, Scene.clock)
-        zebraRows(colors, Scene.HOME_ROWS_TOP, labels.home)
-        pencil(Scene.pencil, colors.textSecondary)
+        homeRows(colors, Scene.HOME_ROWS_TOP, labels.home)
+        editBar(colors, icons, 0f)
         if (open > 0f) {
             translate(top = Scene.HEIGHT * (1f - open)) {
                 drawSearch(colors, labels.results[typed], labels.queries[typed])
@@ -74,7 +75,7 @@ private fun DrawScope.drawSearchTip(time: Float, colors: MushinColors, labels: S
 
 private fun DrawScope.drawSearch(colors: MushinColors, results: List<TextLayoutResult>, query: TextLayoutResult) {
     drawRect(colors.background, size = Size(Scene.WIDTH, Scene.HEIGHT))
-    zebraRows(colors, KEYBOARD_TOP - Scene.ROW_HEIGHT * results.size, results.reversed())
+    listRows(colors, KEYBOARD_TOP - Scene.ROW_HEIGHT * results.size, results.reversed())
     miniKeyboard(colors, KEYBOARD_TOP, query)
 }
 

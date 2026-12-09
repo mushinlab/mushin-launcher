@@ -31,7 +31,8 @@ internal fun StyleTipAnimation(modifier: Modifier = Modifier) {
         stringResource(R.string.home_text_align_center),
     )
     val labels = remember(text, apps, strings) { StyleLabels(text, strings, apps) }
-    TipCanvas(LOOP_MS, STILL_MS, modifier) { time -> drawStyleTip(time, colors, labels) }
+    val icons = rememberMiniIcons()
+    TipCanvas(LOOP_MS, STILL_MS, modifier) { time -> drawStyleTip(time, colors, icons, labels) }
 }
 
 @Immutable
@@ -73,7 +74,7 @@ private val Finger = Track(
 @Immutable
 private data class RowLook(val family: Int, val align: Float, val listTop: Float)
 
-private fun DrawScope.drawStyleTip(time: Float, colors: MushinColors, labels: StyleLabels) {
+private fun DrawScope.drawStyleTip(time: Float, colors: MushinColors, icons: MiniIcons, labels: StyleLabels) {
     val family = when {
         time >= TAP_FONT_2 + SWITCH_DELAY -> 2
         time >= TAP_FONT_1 + SWITCH_DELAY -> 1
@@ -91,7 +92,7 @@ private fun DrawScope.drawStyleTip(time: Float, colors: MushinColors, labels: St
         closed = ease(time, SHEET_DRAG_TO, SHEET_DRAG_TO + SLIDE_MS),
     )
     scene(colors, loopFade(time, LOOP_MS)) {
-        drawStyledHome(time, colors, labels, look)
+        drawStyledHome(time, colors, icons, labels, look)
         homeSheet(colors, StyleGeometry.SHEET_TOP, sheet, labels.title) { drawTextSheet(colors, labels, look) }
         val press = maxOf(
             pulse(time, TAP_EDIT, TAP_TEXT, TAP_FONT_1, TAP_FONT_2, TAP_ALIGN, TAP_DONE),
@@ -107,7 +108,13 @@ private fun DrawScope.drawStyleTip(time: Float, colors: MushinColors, labels: St
     }
 }
 
-private fun DrawScope.drawStyledHome(time: Float, colors: MushinColors, labels: StyleLabels, look: RowLook) {
+private fun DrawScope.drawStyledHome(
+    time: Float,
+    colors: MushinColors,
+    icons: MiniIcons,
+    labels: StyleLabels,
+    look: RowLook,
+) {
     val edit = ease(time, TAP_EDIT + EDIT_DELAY, TAP_EDIT + EDIT_DELAY + EDIT_MS) -
         ease(time, TAP_DONE + EDIT_DELAY, TAP_DONE + EDIT_DELAY + EDIT_MS)
     clockCell(colors, labels.clock, edit)
@@ -115,9 +122,9 @@ private fun DrawScope.drawStyledHome(time: Float, colors: MushinColors, labels: 
     labels.apps[look.family].forEachIndexed { index, label ->
         val top = look.listTop + Scene.ROW_HEIGHT * index
         val centerY = top + Scene.ROW_HEIGHT / 2
-        drawRect(colors.zebraA, Offset(0f, top), Size(Scene.WIDTH, Scene.ROW_HEIGHT))
+        homeTile(colors.keyBackground, top, index, labels.apps[look.family].size)
         val centered = (Scene.WIDTH - label.size.width) / 2 - CENTER_SHIFT * edit
-        val left = mix(Scene.MARGIN + MiniHome.ROW_INSET * edit, centered, look.align)
+        val left = mix(Scene.ROW_TEXT_X + MiniHome.ROW_INSET * edit, centered, look.align)
         textCenteredY(label, colors.textPrimary, left, centerY)
         drawRoundRect(
             colors.accent,
@@ -125,9 +132,9 @@ private fun DrawScope.drawStyledHome(time: Float, colors: MushinColors, labels: 
             Size(ICON_SIZE, ICON_SIZE),
             CornerRadius(ICON_CORNER),
         )
-        rowControls(colors, top, edit)
+        rowControls(colors, icons, top, edit)
     }
-    editBar(colors, edit)
+    editBar(colors, icons, edit)
 }
 
 private fun DrawScope.drawTextSheet(colors: MushinColors, labels: StyleLabels, look: RowLook) {

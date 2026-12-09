@@ -32,7 +32,8 @@ internal fun PrivateTipAnimation(modifier: Modifier = Modifier) {
     )
     val labels = remember(text, apps, names) { PrivateLabels(text, apps, names) }
     val night = remember { MushinColors.from(Palettes.Night) }
-    TipCanvas(LOOP_MS, STILL_MS, modifier) { time -> drawPrivateTip(time, colors, night, labels) }
+    val icons = rememberMiniIcons()
+    TipCanvas(LOOP_MS, STILL_MS, modifier) { time -> drawPrivateTip(time, colors, night, icons, labels) }
 }
 
 @Immutable
@@ -46,14 +47,20 @@ private class PrivateLabels(text: MiniText, apps: List<String>, names: List<Stri
     val digits = (0..9).map { text.of(it.toString(), Scene.LABEL_SIZE) }
 }
 
-private fun DrawScope.drawPrivateTip(time: Float, colors: MushinColors, night: MushinColors, labels: PrivateLabels) {
+private fun DrawScope.drawPrivateTip(
+    time: Float,
+    colors: MushinColors,
+    night: MushinColors,
+    icons: MiniIcons,
+    labels: PrivateLabels,
+) {
     val popup = ease(time, TAP_BAR + OPEN_DELAY, TAP_BAR + OPEN_DELAY + SLIDE_MS)
     val lifted = ease(time, SWIPE_FROM, SWIPE_TO)
     val pin = ease(time, PIN_FROM, PIN_FROM + SLIDE_MS) - ease(time, UNLOCK_FROM, UNLOCK_FROM + FADE_MS)
     val unlocked = ease(time, UNLOCK_FROM, UNLOCK_TO)
     val typed = Keys.count { time >= it.ms + TYPE_DELAY }
     scene(colors, loopFade(time, LOOP_MS)) {
-        drawHome(colors, labels.home, labels.homeName, labels.clock)
+        drawHome(colors, icons, labels.home, labels.homeName, labels.clock)
         if (unlocked > 0f) drawPrivateHome(night, labels, unlocked)
         val shown = popup * (1f - phase(time, SWIPE_TO - FADE_MS, SWIPE_TO))
         if (shown > 0f) {
@@ -78,22 +85,28 @@ private fun DrawScope.drawPrivateTip(time: Float, colors: MushinColors, night: M
 
 private fun DrawScope.drawHome(
     colors: MushinColors,
+    icons: MiniIcons,
     rows: List<TextLayoutResult>,
     name: TextLayoutResult,
     clock: TextLayoutResult,
 ) {
     clockFace(colors, clock, Scene.clock)
-    zebraRows(colors, Scene.HOME_ROWS_TOP, rows)
+    homeRows(colors, Scene.HOME_ROWS_TOP, rows)
     textCenteredY(name, colors.textPrimary, Scene.MARGIN, Scene.pencil.y)
-    editBar(colors, 0f)
+    editBar(colors, icons, 0f)
 }
 
 private fun DrawScope.drawPrivateHome(night: MushinColors, labels: PrivateLabels, alpha: Float) {
     drawRect(night.background, size = Size(Scene.WIDTH, Scene.HEIGHT), alpha = alpha)
     labels.hidden.forEachIndexed { index, label ->
         val top = Scene.HOME_ROWS_TOP + Scene.ROW_HEIGHT * index
-        drawRect(night.zebraA, Offset(0f, top), Size(Scene.WIDTH, Scene.ROW_HEIGHT), alpha = alpha)
-        text(label, night.textPrimary, Offset(Scene.MARGIN, top + (Scene.ROW_HEIGHT - label.size.height) / 2), alpha)
+        homeTile(night.keyBackground, top, index, labels.hidden.size, alpha)
+        text(
+            label,
+            night.textPrimary,
+            Offset(Scene.ROW_TEXT_X, top + (Scene.ROW_HEIGHT - label.size.height) / 2),
+            alpha,
+        )
     }
     val name = labels.privateName
     text(name, night.textPrimary, Offset(Scene.MARGIN, Scene.pencil.y - name.size.height / 2f), alpha)

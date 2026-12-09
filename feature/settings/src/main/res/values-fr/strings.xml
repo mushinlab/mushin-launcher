@@ -213,20 +213,18 @@
     <string name="memory_sheet_draft">Voici la moyenne de vos derniers essais. Ajoutez-la ou redessinez.</string>
     <string name="settings_tips">Astuces</string>
     <string name="tip_space_title">Configurez votre premier espace</string>
-    <string name="tip_space_text">Touchez le crayon en bas de l’écran d’accueil, puis la palette pour choisir les couleurs. Touchez « Ajouter une appli », choisissez les applis de cet espace et touchez la coche.</string>
+    <string name="tip_space_text">Touchez le crayon en bas de l’écran d’accueil, puis la palette pour choisir les couleurs. Touchez +, choisissez les applis de cet espace et touchez la coche.</string>
     <string name="tip_search_title">Trouvez n’importe quelle appli</string>
     <string name="tip_search_text">Balayez vers le haut sur l’écran d’accueil pour ouvrir la recherche avec le clavier du launcher. Saisissez quelques lettres et touchez l’appli.</string>
     <string name="tip_arrange_title">Organisez la liste</string>
     <string name="tip_arrange_text">Touchez le crayon, puis faites glisser une ligne par la poignée à sa gauche pour la déplacer. Balayez une ligne vers la gauche et touchez la corbeille pour la retirer de la liste.</string>
     <string name="tip_style_title">Personnalisez le launcher</string>
-    <string name="tip_style_text">Touchez le crayon, puis Tt pour changer la police, la taille et l’alignement. Pendant la modification, faites glisser le trait au-dessus de la liste pour déplacer la liste.</string>
+    <string name="tip_style_text">Touchez le crayon, puis Aa pour changer la police, la taille et l’alignement. Pendant la modification, faites glisser le trait au-dessus de la liste pour déplacer la liste.</string>
     <string name="tip_memory_title">Entraînez le launcher</string>
     <string name="tip_memory_text">Dans Paramètres → Gestes, activez « Saisie par gestes » et dessinez une forme pour une appli. Dessinez la même forme sur l’écran d’accueil et le launcher ouvre cette appli.</string>
     <string name="tips_more_title">Pour aller plus loin, voyez les Astuces</string>
     <string name="tips_more_text">Revoyez ces astuces à tout moment dans Paramètres → Astuces.</string>
     <string name="tip_space_name">Personnel</string>
-    <string name="tip_add_folder">Ajouter un dossier</string>
-    <string name="tip_add_app">Ajouter une appli</string>
     <string-array name="tip_apps">
         <item>Téléphone</item>
         <item>Messages</item>

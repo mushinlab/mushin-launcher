@@ -212,20 +212,18 @@
     <string name="memory_sheet_draft">This is the average of your last attempts. Add it or draw again.</string>
     <string name="settings_tips">Tips</string>
     <string name="tip_space_title">Set up your first space</string>
-    <string name="tip_space_text">Tap the pencil at the bottom of the home screen, then the palette to pick colors. Tap “Add app”, choose the apps of this space and tap the check mark.</string>
+    <string name="tip_space_text">Tap the pencil at the bottom of the home screen, then the palette to pick colors. Tap +, choose the apps of this space and tap the check mark.</string>
     <string name="tip_search_title">Find any app</string>
     <string name="tip_search_text">Swipe up on the home screen to open search with the launcher’s own keyboard. Type a few letters and tap the app.</string>
     <string name="tip_arrange_title">Arrange the list</string>
     <string name="tip_arrange_text">Tap the pencil, then drag a row by the handle on its left to move it. Swipe a row to the left and tap the bin to remove it from the list.</string>
     <string name="tip_style_title">Customize the launcher</string>
-    <string name="tip_style_text">Tap the pencil, then Tt to change the font, size and alignment. While editing, drag the line above the list to move the list.</string>
+    <string name="tip_style_text">Tap the pencil, then Aa to change the font, size and alignment. While editing, drag the line above the list to move the list.</string>
     <string name="tip_memory_title">Teach the launcher</string>
     <string name="tip_memory_text">In Settings → Gestures, turn on Gesture input and draw a shape for an app. Draw the same shape on the home screen and the launcher opens that app.</string>
     <string name="tips_more_title">For more, explore Tips</string>
     <string name="tips_more_text">Replay these tips any time in Settings → Tips.</string>
     <string name="tip_space_name">Personal</string>
-    <string name="tip_add_folder">Add folder</string>
-    <string name="tip_add_app">Add app</string>
     <string name="tip_awesome_app" translatable="false">Awesome App</string>
     <string-array name="tip_apps">
         <item>Phone</item>

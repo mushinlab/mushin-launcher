@@ -3,32 +3,35 @@ package com.mushinlab.launcher.feature.settings.tips
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextLayoutResult
+import com.mushinlab.launcher.core.ui.Glyph
 import com.mushinlab.launcher.core.ui.MushinColors
 
 internal object MiniHome {
     const val LIST_TOP = 100f
     const val HANDLE_ABOVE = 14f
-    const val GLYPH_RADIUS = 10f
-    const val TOOL_LEFT = 20f
-    const val TOOL_STEP = 24f
+    const val TOOL_LEFT = 14f
+    const val TOOL_STEP = 21f
     const val TOOL_TEXT = 1
     const val TOOL_THEME = 2
     const val TOOL_MOTION = 3
     const val GRIP_Y = 8f
-    const val ADD_GLYPH_Y = 8f
+    const val TILE_MARGIN = 6f
+    const val TILE_GAP = 2f
     const val ROW_INSET = 16f
     const val ROW_HANDLE_X = 16f
-    const val ROW_REMOVE_X = Scene.WIDTH - 16f
+    const val ROW_REMOVE_X = Scene.WIDTH - 22f
     const val ROW_REVEAL = 32f
     val edit = Scene.pencil
+    val settings = Offset(Scene.WIDTH - 36f, Scene.pencil.y)
 
     fun tool(index: Int) = Offset(TOOL_LEFT + TOOL_STEP * index, edit.y)
 
@@ -40,7 +43,8 @@ internal object MiniHome {
 
     fun rowRemove(centerY: Float) = Offset(ROW_REMOVE_X, centerY)
 
-    fun addButton(rowTop: Float, half: Int) = Offset(Scene.WIDTH * (half * 2 + 1) / 2 / 2, rowTop + ADD_GLYPH_Y)
+    fun addButton(rowTop: Float, half: Int) =
+        Offset(Scene.WIDTH - if (half == 0) ADD_FOLDER_RIGHT else ADD_RIGHT, rowTop + Scene.ROW_HEIGHT / 2)
 }
 
 @Immutable
@@ -54,32 +58,34 @@ internal fun sheetOffset(top: Float, open: Float, dragged: Float, closed: Float)
     return mix(hidden * (1f - open) + dragged, hidden, closed)
 }
 
-internal fun DrawScope.editBar(colors: MushinColors, edit: Float) {
+internal fun DrawScope.editBar(colors: MushinColors, icons: MiniIcons, edit: Float) {
+    val tint = colors.textPrimary
     if (edit > 0f) {
-        val tint = colors.textPrimary
-        repeat(TOOLS) { glyphCircle(colors, MiniHome.tool(it), MiniHome.GLYPH_RADIUS, edit) }
-        imageGlyph(MiniHome.tool(0), tint, edit)
-        textGlyph(MiniHome.tool(MiniHome.TOOL_TEXT), tint, edit)
-        paletteGlyph(MiniHome.tool(MiniHome.TOOL_THEME), tint, edit)
-        motionGlyph(MiniHome.tool(MiniHome.TOOL_MOTION), tint, edit)
+        EditTools.forEachIndexed { index, glyph -> icon(icons, glyph, MiniHome.tool(index), tint, edit) }
+        icon(icons, Glyph.CHECK, MiniHome.edit, colors.accent, edit)
     }
-    glyphCircle(colors, MiniHome.edit, MiniHome.GLYPH_RADIUS)
-    pencil(MiniHome.edit, colors.textSecondary, (1f - edit) * BAR_ALPHA)
-    if (edit > 0f) checkGlyph(MiniHome.edit, colors.accent, edit)
+    if (edit < 1f) {
+        icon(icons, Glyph.SETTINGS, MiniHome.settings, tint, 1f - edit)
+        icon(icons, Glyph.EDIT, MiniHome.edit, tint, 1f - edit)
+    }
 }
 
-private fun DrawScope.motionGlyph(center: Offset, color: Color, alpha: Float) {
-    drawCircle(color, radius = MOTION_RADIUS, center = center + Offset(MOTION_SHIFT, 0f), alpha = alpha)
-    MotionLines.forEach { (y, length) ->
-        drawLine(
-            color,
-            Offset(center.x - MOTION_TAIL, center.y + y),
-            Offset(center.x - MOTION_TAIL + length, center.y + y),
-            MOTION_WIDTH,
-            StrokeCap.Round,
-            alpha = alpha,
-        )
-    }
+internal fun DrawScope.homeTile(color: Color, top: Float, index: Int, count: Int, alpha: Float = 1f, trim: Float = 0f) {
+    if (alpha <= 0f) return
+    val upper = CornerRadius(if (index == 0) GROUP_RADIUS else JOIN_RADIUS)
+    val lower = CornerRadius(if (index == count - 1) GROUP_RADIUS else JOIN_RADIUS)
+    val right = MiniHome.TILE_MARGIN + trim
+    val tile = RoundRect(
+        left = MiniHome.TILE_MARGIN,
+        top = top + MiniHome.TILE_GAP / 2,
+        right = Scene.WIDTH - right,
+        bottom = top + Scene.ROW_HEIGHT - MiniHome.TILE_GAP / 2,
+        topLeftCornerRadius = upper,
+        topRightCornerRadius = if (trim > 0f) CornerRadius(JOIN_RADIUS) else upper,
+        bottomRightCornerRadius = if (trim > 0f) CornerRadius(JOIN_RADIUS) else lower,
+        bottomLeftCornerRadius = lower,
+    )
+    drawPath(Path().apply { addRoundRect(tile) }, color, alpha = alpha)
 }
 
 internal fun DrawScope.listHandle(colors: MushinColors, center: Offset, visible: Float, active: Float) {
@@ -121,40 +127,35 @@ internal fun DrawScope.clockCell(colors: MushinColors, clock: MiniClock, edit: F
     clockFace(colors, clock.layout, Scene.clock)
 }
 
-internal fun DrawScope.rowControls(colors: MushinColors, top: Float, edit: Float) {
+internal fun DrawScope.rowControls(colors: MushinColors, icons: MiniIcons, top: Float, edit: Float) {
     if (edit <= 0f) return
     val centerY = top + Scene.ROW_HEIGHT / 2
-    dragGlyph(MiniHome.rowHandle(centerY), colors.textSecondary, edit)
+    icon(icons, Glyph.DRAG, MiniHome.rowHandle(centerY), colors.textSecondary, edit, DRAG_SIZE)
 }
 
-internal fun DrawScope.removeStrip(colors: MushinColors, top: Float, swiped: Float) {
+internal fun DrawScope.removeStrip(colors: MushinColors, icons: MiniIcons, top: Float, swiped: Float, last: Boolean) {
     if (swiped <= 0f) return
     val width = MiniHome.ROW_REVEAL * swiped
-    drawRect(
-        colors.danger,
-        Offset(Scene.WIDTH - width, top),
-        Size(width, Scene.ROW_HEIGHT),
-        alpha = STRIP_ALPHA * swiped,
+    val tile = RoundRect(
+        left = Scene.WIDTH - MiniHome.TILE_MARGIN - width + MiniHome.TILE_GAP,
+        top = top + MiniHome.TILE_GAP / 2,
+        right = Scene.WIDTH - MiniHome.TILE_MARGIN,
+        bottom = top + Scene.ROW_HEIGHT - MiniHome.TILE_GAP / 2,
+        topLeftCornerRadius = CornerRadius(JOIN_RADIUS),
+        topRightCornerRadius = CornerRadius(JOIN_RADIUS),
+        bottomRightCornerRadius = CornerRadius(if (last) GROUP_RADIUS else JOIN_RADIUS),
+        bottomLeftCornerRadius = CornerRadius(JOIN_RADIUS),
     )
-    val remove = MiniHome.rowRemove(top + Scene.ROW_HEIGHT / 2)
-    glyphCircle(colors, remove, ROW_GLYPH_RADIUS, swiped)
-    trashGlyph(remove, colors.danger, swiped)
+    drawPath(Path().apply { addRoundRect(tile) }, colors.danger)
+    icon(icons, Glyph.DELETE, MiniHome.rowRemove(top + Scene.ROW_HEIGHT / 2), Color.White, swiped)
 }
 
-internal fun DrawScope.addRow(colors: MushinColors, top: Float, labels: AddLabels, alpha: Float) {
+internal fun DrawScope.addRow(colors: MushinColors, icons: MiniIcons, top: Float, alpha: Float) {
     if (alpha <= 0f) return
-    drawRect(colors.zebraA, Offset(0f, top), Size(Scene.WIDTH, Scene.ROW_HEIGHT), alpha = alpha)
-    listOf(labels.folder, labels.app).forEachIndexed { half, label ->
-        val glyph = MiniHome.addButton(top, half)
-        glyphCircle(colors, glyph, PLUS_RADIUS, alpha)
-        if (half == 0) folderGlyph(glyph, colors.textSecondary.copy(alpha = alpha))
-        if (half == 1) plusGlyph(glyph, colors.textSecondary.copy(alpha = alpha), PLUS_ARM)
-        text(label, colors.textPrimary, Offset(glyph.x - label.size.width / 2f, glyph.y + ADD_LABEL_GAP), alpha)
-    }
+    homeTile(colors.keyBackground, top, 0, 1, alpha)
+    icon(icons, Glyph.FOLDER_ADD, MiniHome.addButton(top, 0), colors.textPrimary, alpha)
+    icon(icons, Glyph.ADD, MiniHome.addButton(top, 1), colors.textPrimary, alpha)
 }
-
-@Immutable
-internal class AddLabels(val folder: TextLayoutResult, val app: TextLayoutResult)
 
 internal fun DrawScope.homeSheet(
     colors: MushinColors,
@@ -191,13 +192,12 @@ internal fun DrawScope.homeSheet(
     }
 }
 
-private const val TOOLS = 4
-private const val MOTION_RADIUS = 2.8f
-private const val MOTION_SHIFT = 1.8f
-private const val MOTION_TAIL = 5f
-private const val MOTION_WIDTH = 1.3f
-private val MotionLines = listOf(-2.4f to 2.2f, 0f to 3f, 2.4f to 2.2f)
-private const val BAR_ALPHA = 0.7f
+private val EditTools = listOf(Glyph.IMAGE, Glyph.TEXT, Glyph.PALETTE, Glyph.MOTION)
+private const val GROUP_RADIUS = 10f
+private const val JOIN_RADIUS = 3f
+private const val DRAG_SIZE = 10f
+private const val ADD_FOLDER_RIGHT = 37f
+private const val ADD_RIGHT = 16f
 private const val OUTLINE_ALPHA = 0.5f
 private const val OUTLINE_WIDTH = 0.8f
 private const val HANDLE_WIDTH = 18f
@@ -208,11 +208,6 @@ private const val SLOT_PAD = 3f
 private const val SLOT_CORNER = 6f
 private const val SLOT_FILL = 0.08f
 private const val SLOT_BORDER = 0.5f
-private const val ROW_GLYPH_RADIUS = 8f
-private const val STRIP_ALPHA = 0.28f
-private const val PLUS_RADIUS = 6f
-private const val PLUS_ARM = 2.6f
-private const val ADD_LABEL_GAP = 6f
 private const val SHEET_SCRIM = 0.15f
 private const val SHEET_CORNER = 8f
 private const val SHEET_TITLE_Y = 16f

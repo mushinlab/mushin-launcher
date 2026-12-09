@@ -20,6 +20,7 @@ internal fun TipsHintAnimation(modifier: Modifier = Modifier) {
     val text = rememberMiniText()
     val strings = listOf(
         stringResource(R.string.settings_title),
+        stringResource(R.string.settings_spaces),
         stringResource(R.string.settings_keyboard),
         stringResource(R.string.settings_gestures),
         stringResource(R.string.settings_apps),
@@ -29,17 +30,30 @@ internal fun TipsHintAnimation(modifier: Modifier = Modifier) {
     val labels = remember(text, strings) {
         listOf(text.of(strings.first(), Scene.TITLE_SIZE)) + strings.drop(1).map { text.of(it, Scene.LABEL_SIZE) }
     }
-    TipCanvas(LOOP_MS, STILL_MS, modifier) { time -> drawTipsHint(time, colors, labels) }
+    val icons = rememberMiniIcons()
+    TipCanvas(LOOP_MS, STILL_MS, modifier) { time -> drawTipsHint(time, colors, icons, labels) }
 }
 
-private fun DrawScope.drawTipsHint(time: Float, colors: MushinColors, labels: List<TextLayoutResult>) {
+private fun DrawScope.drawTipsHint(
+    time: Float,
+    colors: MushinColors,
+    icons: MiniIcons,
+    labels: List<TextLayoutResult>,
+) {
     val rows = labels.drop(1)
     val tips = TIPS_ROW
     val highlight = ease(time, TAP_TIPS, TAP_TIPS + HIGHLIGHT_MS)
     scene(colors, loopFade(time, LOOP_MS)) {
-        page(colors, 0f, labels.first()) {
+        page(colors, icons, 0f, labels.first()) {
             rows.forEachIndexed { index, label ->
-                card(index, colors.surface, label, if (index == tips) colors.accent else colors.textPrimary)
+                card(
+                    index,
+                    colors.surface,
+                    label,
+                    if (index == tips) colors.accent else colors.textPrimary,
+                    rows.indices,
+                    next = true,
+                )
             }
             val top = Offset(Scene.CARD_INSET, Scene.CARD_TOP + Scene.CARD_STEP * tips)
             val size = Size(Scene.WIDTH - Scene.CARD_INSET * 2, Scene.CARD_HEIGHT)
@@ -63,13 +77,13 @@ private val Finger = Track(
     ),
 )
 
-private const val TIPS_ROW = 3
+private const val TIPS_ROW = 4
 private const val LOOP_MS = 4000
 private const val STILL_MS = 2600
 private const val TAP_TIPS = 1250
 private const val HIGHLIGHT_MS = 250
 private const val FINGER_OUT = 2000
 private const val FADE_MS = 300
-private const val CORNER = 4f
+private const val CORNER = 3f
 private const val BORDER = 1.5f
 private const val HIGHLIGHT_ALPHA = 0.2f

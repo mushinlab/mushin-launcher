@@ -212,20 +212,18 @@
     <string name="memory_sheet_draft">Das ist der Durchschnitt deiner letzten Versuche. Füge ihn hinzu oder zeichne neu.</string>
     <string name="settings_tips">Tipps</string>
     <string name="tip_space_title">Richte deinen ersten Bereich ein</string>
-    <string name="tip_space_text">Tippe unten auf dem Startbildschirm auf den Stift und dann auf die Palette, um Farben zu wählen. Tippe auf „App hinzufügen“, wähle die Apps dieses Bereichs aus und tippe auf das Häkchen.</string>
+    <string name="tip_space_text">Tippe unten auf dem Startbildschirm auf den Stift und dann auf die Palette, um Farben zu wählen. Tippe auf +, wähle die Apps dieses Bereichs aus und tippe auf das Häkchen.</string>
     <string name="tip_search_title">Finde jede App</string>
     <string name="tip_search_text">Wische auf dem Startbildschirm nach oben, um die Suche mit der eigenen Tastatur des Launchers zu öffnen. Tippe ein paar Buchstaben und dann auf die App.</string>
     <string name="tip_arrange_title">Ordne die Liste</string>
     <string name="tip_arrange_text">Tippe auf den Stift und ziehe dann eine Zeile am Griff links, um sie zu verschieben. Wische eine Zeile nach links und tippe auf den Papierkorb, um sie aus der Liste zu entfernen.</string>
     <string name="tip_style_title">Passe den Launcher an</string>
-    <string name="tip_style_text">Tippe auf den Stift und dann auf Tt, um Schrift, Größe und Ausrichtung zu ändern. Beim Bearbeiten kannst du die Linie über der Liste ziehen, um die Liste zu verschieben.</string>
+    <string name="tip_style_text">Tippe auf den Stift und dann auf Aa, um Schrift, Größe und Ausrichtung zu ändern. Beim Bearbeiten kannst du die Linie über der Liste ziehen, um die Liste zu verschieben.</string>
     <string name="tip_memory_title">Bring dem Launcher etwas bei</string>
     <string name="tip_memory_text">Schalte unter Einstellungen → Gesten die „Gesteneingabe“ ein und zeichne eine Form für eine App. Zeichne dieselbe Form auf dem Startbildschirm, und der Launcher öffnet diese App.</string>
     <string name="tips_more_title">Mehr findest du unter Tipps</string>
     <string name="tips_more_text">Diese Tipps kannst du jederzeit unter Einstellungen → Tipps erneut ansehen.</string>
     <string name="tip_space_name">Privat</string>
-    <string name="tip_add_folder">Ordner hinzufügen</string>
-    <string name="tip_add_app">App hinzufügen</string>
     <string-array name="tip_apps">
         <item>Telefon</item>
         <item>Nachrichten</item>

@@ -5,37 +5,32 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.stringArrayResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import com.mushinlab.launcher.core.ui.LocalMushinColors
 import com.mushinlab.launcher.core.ui.MushinColors
 import com.mushinlab.launcher.feature.settings.R
+import kotlin.math.roundToInt
 
 @Composable
 internal fun ArrangeTipAnimation(modifier: Modifier = Modifier) {
     val colors = LocalMushinColors.current
     val text = rememberMiniText()
     val apps = stringArrayResource(R.array.tip_apps).toList()
-    val add = listOf(stringResource(R.string.tip_add_folder), stringResource(R.string.tip_add_app))
-    val labels = remember(text, apps, add) { ArrangeLabels(text, apps, add) }
-    TipCanvas(LOOP_MS, STILL_MS, modifier) { time -> drawArrangeTip(time, colors, labels) }
+    val icons = rememberMiniIcons()
+    val labels = remember(text, apps) { ArrangeLabels(text, apps) }
+    TipCanvas(LOOP_MS, STILL_MS, modifier) { time -> drawArrangeTip(time, colors, icons, labels) }
 }
 
 @Immutable
-private class ArrangeLabels(text: MiniText, apps: List<String>, add: List<String>) {
+private class ArrangeLabels(text: MiniText, apps: List<String>) {
     val apps = apps.take(ROWS).map { text.of(it, Scene.ROW_SIZE, maxWidth = LABEL_WIDTH) }
-    val add = AddLabels(
-        text.of(add[0], ADD_TEXT, maxWidth = Scene.WIDTH / 2 - Scene.MARGIN),
-        text.of(add[1], ADD_TEXT, maxWidth = Scene.WIDTH / 2 - Scene.MARGIN),
-    )
     val clock = MiniClock(text.of(CLOCK_TEXT, Scene.CLOCK_SIZE))
 }
 
-private fun DrawScope.drawArrangeTip(time: Float, colors: MushinColors, labels: ArrangeLabels) {
+private fun DrawScope.drawArrangeTip(time: Float, colors: MushinColors, icons: MiniIcons, labels: ArrangeLabels) {
     val edit = ease(time, TAP_EDIT + EDIT_DELAY, TAP_EDIT + EDIT_DELAY + EDIT_MS) -
         ease(time, TAP_DONE + EDIT_DELAY, TAP_DONE + EDIT_DELAY + EDIT_MS)
     val drag = Scene.ROW_HEIGHT * MOVED_ROWS * ease(time, DRAG_FROM, DRAG_TO)
@@ -48,17 +43,19 @@ private fun DrawScope.drawArrangeTip(time: Float, colors: MushinColors, labels: 
             val passed = ((drag / Scene.ROW_HEIGHT - (index - HALF_ROW)) / SHIFT_SPAN).coerceIn(0f, 1f)
             val shift = if (index <= MOVED_ROWS) Scene.ROW_HEIGHT * passed else 0f
             val last = index == ROWS - 1
-            val state = RowState(edit, if (last) 1f - removed else 1f, 0f, if (last) swiped else 0f)
-            arrangeRow(colors, labels.apps[index], rowTop(index) - shift, state)
+            val slot = index - (if (index <= MOVED_ROWS) passed.roundToInt() else 0)
+            val state = RowState(edit, if (last) 1f - removed else 1f, 0f, if (last) swiped else 0f, slot)
+            arrangeRow(colors, icons, labels.apps[index], rowTop(index) - shift, state)
         }
         arrangeRow(
             colors,
+            icons,
             labels.apps.first(),
             rowTop(0) + drag,
-            RowState(edit, 1f, hold(time, DRAG_FROM - PRESS_LEAD, DRAG_TO), 0f),
+            RowState(edit, 1f, hold(time, DRAG_FROM - PRESS_LEAD, DRAG_TO), 0f, (drag / Scene.ROW_HEIGHT).roundToInt()),
         )
-        addRow(colors, rowTop(ROWS) - Scene.ROW_HEIGHT * removed, labels.add, edit)
-        editBar(colors, edit)
+        addRow(colors, icons, rowTop(ROWS) - Scene.ROW_HEIGHT * removed, edit)
+        editBar(colors, icons, edit)
         finger(
             colors,
             Finger.at(time),
@@ -73,23 +70,38 @@ private fun DrawScope.drawArrangeTip(time: Float, colors: MushinColors, labels: 
 }
 
 @Immutable
-private data class RowState(val edit: Float, val shown: Float, val lifted: Float, val swiped: Float)
+private data class RowState(
+    val edit: Float,
+    val shown: Float,
+    val lifted: Float,
+    val swiped: Float,
+    val slot: Int,
+)
 
-private fun DrawScope.arrangeRow(colors: MushinColors, label: TextLayoutResult, top: Float, state: RowState) {
+private fun DrawScope.arrangeRow(
+    colors: MushinColors,
+    icons: MiniIcons,
+    label: TextLayoutResult,
+    top: Float,
+    state: RowState,
+) {
     if (state.shown <= 0f) return
-    val size = Size(Scene.WIDTH, Scene.ROW_HEIGHT)
-    translate(left = -MiniHome.ROW_REVEAL * state.swiped) {
-        drawRect(colors.zebraA, Offset(0f, top), size, alpha = state.shown)
-        if (state.lifted > 0f) drawRect(colors.accent, Offset(0f, top), size, alpha = LIFT_ALPHA * state.lifted)
+    val trim = MiniHome.ROW_REVEAL * state.swiped
+    homeTile(colors.keyBackground, top, state.slot, ROWS, state.shown, trim)
+    if (state.lifted > 0f) homeTile(colors.accent, top, state.slot, ROWS, LIFT_ALPHA * state.lifted, trim)
+    clipRect(right = Scene.WIDTH - MiniHome.TILE_MARGIN - trim) {
         text(
             label,
             colors.textPrimary,
-            Offset(Scene.MARGIN + MiniHome.ROW_INSET * state.edit, top + (Scene.ROW_HEIGHT - label.size.height) / 2),
+            Offset(
+                Scene.ROW_TEXT_X + MiniHome.ROW_INSET * state.edit,
+                top + (Scene.ROW_HEIGHT - label.size.height) / 2,
+            ),
             state.shown,
         )
-        rowControls(colors, top, state.edit * state.shown)
     }
-    removeStrip(colors, top, state.swiped * state.shown)
+    rowControls(colors, icons, top, state.edit * state.shown)
+    removeStrip(colors, icons, top, state.swiped * state.shown, state.slot == ROWS - 1)
 }
 
 private fun rowTop(index: Int) = MiniHome.LIST_TOP + Scene.ROW_HEIGHT * index
@@ -143,4 +155,3 @@ private const val HALF_ROW = 0.5f
 private const val SHIFT_SPAN = 0.4f
 private const val LIFT_ALPHA = 0.2f
 private const val LABEL_WIDTH = 96f
-private const val ADD_TEXT = 7f

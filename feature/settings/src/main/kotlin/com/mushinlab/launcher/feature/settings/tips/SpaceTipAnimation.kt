@@ -8,14 +8,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import com.mushinlab.launcher.core.model.Palettes
+import com.mushinlab.launcher.core.ui.Glyph
 import com.mushinlab.launcher.core.ui.LocalMushinColors
 import com.mushinlab.launcher.core.ui.MushinColors
 import com.mushinlab.launcher.feature.settings.R
@@ -29,14 +28,13 @@ internal fun SpaceTipAnimation(modifier: Modifier = Modifier) {
         stringResource(R.string.picker_title),
         stringResource(R.string.style_theme, stringResource(R.string.tip_space_name)),
         stringResource(R.string.home_icons),
-        stringResource(R.string.tip_add_folder),
-        stringResource(R.string.tip_add_app),
     )
     val labels = remember(text, apps, strings) { SpaceLabels(text, strings, apps) }
     val swatches = remember(colors) {
         listOf(colors) + SwatchPalettes.map(MushinColors::from).filter { it != colors }.take(SWATCHES - 1)
     }
-    TipCanvas(LOOP_MS, STILL_MS, modifier) { time -> drawSpaceTip(time, colors, swatches, labels) }
+    val icons = rememberMiniIcons()
+    TipCanvas(LOOP_MS, STILL_MS, modifier) { time -> drawSpaceTip(time, colors, swatches, icons, labels) }
 }
 
 @Immutable
@@ -45,14 +43,16 @@ private class SpaceLabels(text: MiniText, strings: List<String>, apps: List<Stri
     val pickerTitle = text.of(strings[0], Scene.TITLE_SIZE)
     val themeTitle = text.of(strings[1], Scene.TITLE_SIZE)
     val icons = text.of(strings[2], Scene.LABEL_SIZE, maxWidth = SpaceGeometry.LABEL_WIDTH)
-    val add = AddLabels(
-        text.of(strings[3], ADD_TEXT, maxWidth = Scene.WIDTH / 2 - Scene.MARGIN),
-        text.of(strings[4], ADD_TEXT, maxWidth = Scene.WIDTH / 2 - Scene.MARGIN),
-    )
     val clock = MiniClock(text.of(CLOCK_TEXT, Scene.CLOCK_SIZE))
 }
 
-private fun DrawScope.drawSpaceTip(time: Float, base: MushinColors, swatches: List<MushinColors>, labels: SpaceLabels) {
+private fun DrawScope.drawSpaceTip(
+    time: Float,
+    base: MushinColors,
+    swatches: List<MushinColors>,
+    icons: MiniIcons,
+    labels: SpaceLabels,
+) {
     val colors = base.mixedWith(swatches[TARGET], ease(time, PALETTE_FROM, PALETTE_TO))
     val picker = slide(time, TAP_ADD) - slide(time, TAP_SAVE)
     val sheet = sheetOffset(
@@ -62,11 +62,11 @@ private fun DrawScope.drawSpaceTip(time: Float, base: MushinColors, swatches: Li
         closed = ease(time, DRAG_TO, DRAG_TO + SLIDE_MS),
     )
     scene(base, loopFade(time, LOOP_MS)) {
-        drawSpaceHome(time, colors, labels)
+        drawSpaceHome(time, colors, icons, labels)
         homeSheet(colors, SpaceGeometry.SHEET_TOP, sheet, labels.themeTitle) {
             drawThemeSheet(time, colors, swatches, labels)
         }
-        if (picker > 0f) drawPicker(time, colors, labels, Scene.WIDTH * (1f - picker))
+        if (picker > 0f) drawPicker(time, colors, icons, labels, Scene.WIDTH * (1f - picker))
         val press = maxOf(
             pulse(time, TAP_EDIT, TAP_THEME, TAP_SWATCH, TAP_ADD, TAP_MAPS, TAP_MUSIC, TAP_SAVE, TAP_DONE),
             hold(time, DRAG_FROM - PRESS_LEAD, DRAG_TO),
@@ -82,23 +82,24 @@ private fun DrawScope.drawSpaceTip(time: Float, base: MushinColors, swatches: Li
 
 private fun slide(time: Float, tap: Int): Float = ease(time, tap + SLIDE_DELAY, tap + SLIDE_DELAY + SLIDE_MS)
 
-private fun DrawScope.drawSpaceHome(time: Float, colors: MushinColors, labels: SpaceLabels) {
+private fun DrawScope.drawSpaceHome(time: Float, colors: MushinColors, icons: MiniIcons, labels: SpaceLabels) {
     val edit = ease(time, TAP_EDIT + EDIT_DELAY, TAP_EDIT + EDIT_DELAY + EDIT_MS) -
         ease(time, TAP_DONE + EDIT_DELAY, TAP_DONE + EDIT_DELAY + EDIT_MS)
     val added = ease(time, ROWS_FROM, ROWS_FROM + SLIDE_MS)
     drawRect(colors.background, size = Size(Scene.WIDTH, Scene.HEIGHT))
     clockCell(colors, labels.clock, edit)
     listHandle(colors, MiniHome.handle(MiniHome.LIST_TOP), edit, 0f)
-    zebraRows(colors, MiniHome.LIST_TOP, labels.apps.take(HOME_APPS_AFTER), MiniHome.ROW_INSET * edit) { index ->
+    val shownRows = if (added > 0f) HOME_APPS_AFTER else HOME_APPS_BEFORE
+    homeRows(colors, MiniHome.LIST_TOP, labels.apps.take(shownRows), MiniHome.ROW_INSET * edit) { index ->
         if (index < HOME_APPS_BEFORE) 1f else added
     }
-    repeat(HOME_APPS_AFTER) { index ->
+    repeat(shownRows) { index ->
         val shown = if (index < HOME_APPS_BEFORE) 1f else added
-        rowControls(colors, MiniHome.LIST_TOP + Scene.ROW_HEIGHT * index, edit * shown)
+        rowControls(colors, icons, MiniHome.LIST_TOP + Scene.ROW_HEIGHT * index, edit * shown)
     }
     val rows = mix(HOME_APPS_BEFORE.toFloat(), HOME_APPS_AFTER.toFloat(), added)
-    addRow(colors, MiniHome.LIST_TOP + Scene.ROW_HEIGHT * rows, labels.add, edit)
-    editBar(colors, edit)
+    addRow(colors, icons, MiniHome.LIST_TOP + Scene.ROW_HEIGHT * rows, edit)
+    editBar(colors, icons, edit)
 }
 
 private fun DrawScope.drawThemeSheet(
@@ -136,47 +137,35 @@ private fun DrawScope.switchOff(colors: MushinColors, center: Offset) {
     )
 }
 
-private fun DrawScope.drawPicker(time: Float, colors: MushinColors, labels: SpaceLabels, offsetX: Float) {
-    page(colors, offsetX, labels.pickerTitle) {
-        zebraRows(colors, SpaceGeometry.PICKER_BOTTOM - Scene.ROW_HEIGHT * labels.apps.size, labels.apps.reversed())
+private fun DrawScope.drawPicker(
+    time: Float,
+    colors: MushinColors,
+    icons: MiniIcons,
+    labels: SpaceLabels,
+    offsetX: Float,
+) {
+    page(colors, icons, offsetX, labels.pickerTitle) {
+        listRows(colors, SpaceGeometry.PICKER_BOTTOM - Scene.ROW_HEIGHT * labels.apps.size, labels.apps.reversed())
         labels.apps.indices.forEach { index ->
             val checked = when (index) {
                 MAPS -> ease(time, TAP_MAPS + CHECK_DELAY, TAP_MAPS + CHECK_DELAY + CHECK_MS)
                 MUSIC -> ease(time, TAP_MUSIC + CHECK_DELAY, TAP_MUSIC + CHECK_DELAY + CHECK_MS)
                 else -> if (index < HOME_APPS_BEFORE) 1f else 0f
             }
-            checkbox(colors, SpaceGeometry.checkbox(index), checked)
+            icon(icons, Glyph.CHECK, SpaceGeometry.checkbox(index), colors.accent, checked, CHECK_SIZE)
         }
-        saveButton(colors, Scene.save, ease(time, TAP_MAPS + CHECK_DELAY, TAP_MAPS + CHECK_DELAY + CHECK_MS))
+        icon(
+            icons,
+            Glyph.CHECK,
+            Scene.save,
+            colors.accent,
+            ease(
+                time,
+                TAP_MAPS + CHECK_DELAY,
+                TAP_MAPS + CHECK_DELAY + CHECK_MS,
+            ),
+        )
         miniKeyboard(colors, SpaceGeometry.PICKER_BOTTOM)
-    }
-}
-
-private fun DrawScope.saveButton(colors: MushinColors, center: Offset, alpha: Float) {
-    if (alpha <= 0f) return
-    drawRoundRect(
-        colors.accent,
-        Offset(center.x - SAVE_HALF, center.y - SAVE_HALF),
-        Size(SAVE_HALF * 2, SAVE_HALF * 2),
-        CornerRadius(SAVE_CORNER),
-        alpha = alpha,
-    )
-    checkGlyph(center, colors.background, alpha)
-}
-
-private fun DrawScope.checkbox(colors: MushinColors, center: Offset, checked: Float) {
-    val half = CHECKBOX / 2
-    val topLeft = Offset(center.x - half, center.y - half)
-    val box = Size(CHECKBOX, CHECKBOX)
-    drawRoundRect(colors.textSecondary, topLeft, box, CornerRadius(2f), style = Stroke(width = 1f))
-    if (checked > 0f) {
-        drawRoundRect(colors.accent, topLeft, box, CornerRadius(2f), alpha = checked)
-        val mark = Path().apply {
-            moveTo(center.x - half * CHECK_LEFT, center.y)
-            lineTo(center.x - half * CHECK_BOTTOM_X, center.y + half * CHECK_BOTTOM_Y)
-            lineTo(center.x + half * CHECK_RIGHT, center.y - half * CHECK_TOP)
-        }
-        drawPath(mark, colors.background, alpha = checked, style = Stroke(width = RING_STROKE, cap = StrokeCap.Round))
     }
 }
 
@@ -288,12 +277,4 @@ private const val CARD_CORNER = 4f
 private const val SWITCH_WIDTH = 20f
 private const val SWITCH_HEIGHT = 11f
 private const val SWITCH_GAP = 1.5f
-private const val CHECKBOX = 10f
-private const val ADD_TEXT = 7f
-private const val SAVE_HALF = 9f
-private const val SAVE_CORNER = 5f
-private const val CHECK_LEFT = 0.55f
-private const val CHECK_BOTTOM_X = 0.1f
-private const val CHECK_BOTTOM_Y = 0.45f
-private const val CHECK_RIGHT = 0.6f
-private const val CHECK_TOP = 0.45f
+private const val CHECK_SIZE = 10f

@@ -213,20 +213,18 @@
     <string name="memory_sheet_draft">Esta é a média das suas últimas tentativas. Adicione ou desenhe de novo.</string>
     <string name="settings_tips">Dicas</string>
     <string name="tip_space_title">Configure seu primeiro espaço</string>
-    <string name="tip_space_text">Toque no lápis na parte de baixo da tela inicial e depois na paleta para escolher as cores. Toque em “Adicionar app”, escolha os apps deste espaço e toque na marca de confirmação.</string>
+    <string name="tip_space_text">Toque no lápis na parte de baixo da tela inicial e depois na paleta para escolher as cores. Toque em +, escolha os apps deste espaço e toque na marca de confirmação.</string>
     <string name="tip_search_title">Encontre qualquer app</string>
     <string name="tip_search_text">Deslize para cima na tela inicial para abrir a busca com o teclado do próprio launcher. Digite algumas letras e toque no app.</string>
     <string name="tip_arrange_title">Organize a lista</string>
     <string name="tip_arrange_text">Toque no lápis e arraste uma linha pela alça à esquerda para movê-la. Deslize uma linha para a esquerda e toque na lixeira para removê-la da lista.</string>
     <string name="tip_style_title">Personalize o launcher</string>
-    <string name="tip_style_text">Toque no lápis e depois em Tt para mudar a fonte, o tamanho e o alinhamento. Durante a edição, arraste a linha acima da lista para mover a lista.</string>
+    <string name="tip_style_text">Toque no lápis e depois em Aa para mudar a fonte, o tamanho e o alinhamento. Durante a edição, arraste a linha acima da lista para mover a lista.</string>
     <string name="tip_memory_title">Ensine o launcher</string>
     <string name="tip_memory_text">Em Configurações → Gestos, ative “Entrada por gestos” e desenhe uma forma para um app. Desenhe a mesma forma na tela inicial e o launcher abre esse app.</string>
     <string name="tips_more_title">Para mais, explore as Dicas</string>
     <string name="tips_more_text">Reveja estas dicas quando quiser em Configurações → Dicas.</string>
     <string name="tip_space_name">Pessoal</string>
-    <string name="tip_add_folder">Adicionar pasta</string>
-    <string name="tip_add_app">Adicionar app</string>
     <string-array name="tip_apps">
         <item>Telefone</item>
         <item>Mensagens</item>

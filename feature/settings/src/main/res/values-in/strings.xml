@@ -211,20 +211,18 @@
     <string name="memory_sheet_draft">Ini rata-rata dari percobaan terakhir Anda. Tambahkan atau gambar lagi.</string>
     <string name="settings_tips">Tips</string>
     <string name="tip_space_title">Atur ruang pertama Anda</string>
-    <string name="tip_space_text">Ketuk pensil di bagian bawah layar utama, lalu palet untuk memilih warna. Ketuk “Tambah aplikasi”, pilih aplikasi untuk ruang ini, lalu ketuk tanda centang.</string>
+    <string name="tip_space_text">Ketuk pensil di bagian bawah layar utama, lalu palet untuk memilih warna. Ketuk +, pilih aplikasi untuk ruang ini, lalu ketuk tanda centang.</string>
     <string name="tip_search_title">Temukan aplikasi apa pun</string>
     <string name="tip_search_text">Geser ke atas di layar utama untuk membuka pencarian dengan keyboard milik launcher. Ketik beberapa huruf, lalu ketuk aplikasinya.</string>
     <string name="tip_arrange_title">Atur daftar</string>
     <string name="tip_arrange_text">Ketuk pensil, lalu seret baris dengan pegangan di sebelah kirinya untuk memindahkannya. Geser baris ke kiri dan ketuk tempat sampah untuk menghapusnya dari daftar.</string>
     <string name="tip_style_title">Sesuaikan launcher</string>
-    <string name="tip_style_text">Ketuk pensil, lalu Tt untuk mengubah font, ukuran, dan perataan. Saat mengedit, seret garis di atas daftar untuk memindahkan daftar.</string>
+    <string name="tip_style_text">Ketuk pensil, lalu Aa untuk mengubah font, ukuran, dan perataan. Saat mengedit, seret garis di atas daftar untuk memindahkan daftar.</string>
     <string name="tip_memory_title">Ajari launcher</string>
     <string name="tip_memory_text">Di Setelan → Gestur, aktifkan “Input gestur” lalu gambar bentuk untuk aplikasi. Gambar bentuk yang sama di layar utama, dan launcher akan membuka aplikasi itu.</string>
     <string name="tips_more_title">Selengkapnya, buka Tips</string>
     <string name="tips_more_text">Putar ulang tips ini kapan saja di Setelan → Tips.</string>
     <string name="tip_space_name">Pribadi</string>
-    <string name="tip_add_folder">Tambah folder</string>
-    <string name="tip_add_app">Tambah aplikasi</string>
     <string-array name="tip_apps">
         <item>Telepon</item>
         <item>Pesan</item>
