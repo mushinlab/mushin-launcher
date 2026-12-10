@@ -194,7 +194,7 @@
     <string name="memory_pick_title">Выберите приложение</string>
     <string name="memory_add">Добавить</string>
     <string name="memory_repeat">Повторить</string>
-    <string name="memory_sheet_hint">Нарисуйте любую фигуру одним движением — по буквам или нет.</string>
+    <string name="memory_sheet_hint">Нарисуйте любую фигуру одним движением.</string>
     <string name="memory_sheet_short">Слишком коротко: проведите линию.</string>
     <string name="memory_sheet_result">Так жест будет запомнен. Добавить, повторить или отменить?</string>
     <string name="space_background_remove">Убрать фон</string>

@@ -61,7 +61,6 @@ private class MemoryLabels(
     val awesome = text.of(awesome, Scene.ROW_SIZE)
     val awesomeTitle = text.of(awesome, Scene.TITLE_SIZE)
     val apps = apps.map { text.of(it, Scene.ROW_SIZE) }
-    val keys = KeyRows.map { row -> row.map { text.of(it.toString(), KEY_TEXT) } }
     val clock = text.of(CLOCK_TEXT, Scene.CLOCK_SIZE)
 }
 
@@ -151,18 +150,8 @@ private fun DrawScope.drawSheet(time: Float, colors: MushinColors, labels: Memor
         CornerRadius(Scene.CORNER),
     )
     text(labels.awesome, colors.textPrimary, MemoryGeometry.sheetTitle)
-    labels.keys.forEachIndexed { row, keys ->
-        keys.forEachIndexed { column, key ->
-            val center = MemoryGeometry.key(row, column)
-            drawRoundRect(
-                colors.keyBackground,
-                Offset(center.x - MemoryGeometry.KEY_FACE_WIDTH / 2, center.y - MemoryGeometry.KEY_HEIGHT / 2),
-                Size(MemoryGeometry.KEY_FACE_WIDTH, MemoryGeometry.KEY_HEIGHT),
-                CornerRadius(KEY_CORNER),
-            )
-            drawText(key, colors.textPrimary, center - Offset(key.size.width / 2f, key.size.height / 2f))
-        }
-    }
+    val (padTopLeft, padSize) = MemoryGeometry.pad
+    drawRoundRect(colors.keyBackground, padTopLeft, padSize, CornerRadius(PAD_CORNER))
     trail(KeyboardTrail, phase(time, KEYBOARD_FROM, KEYBOARD_TO), look, 1f)
     val button = ease(time, KEYBOARD_TO, KEYBOARD_TO + SWITCH_MS)
     if (button > 0f) {
@@ -203,12 +192,12 @@ private object MemoryGeometry {
     const val KEY_STEP_X = (Scene.WIDTH - 8f) / 10f
     const val KEY_STEP_Y = 28f
     const val KEY_HEIGHT = 24f
-    const val KEY_FACE_WIDTH = KEY_STEP_X - 2f
     const val KEYS_LEFT = 4f
     val gesturesLabel = Offset(Scene.MARGIN, 80f)
     val usageLabel = Offset(Scene.MARGIN, 142f)
     val bars = listOf(158f to 120f, 170f to 90f, 182f to 60f)
     val sheetTitle = Offset(Scene.MARGIN, SHEET_TOP + 10f)
+    val pad = Offset(Scene.MARGIN, KEYS_TOP) to Size(Scene.WIDTH - Scene.MARGIN * 2, KEY_STEP_Y * 2 + KEY_HEIGHT)
     val save = Offset(Scene.WIDTH - 52f, Scene.HEIGHT - 34f) to Size(42f, 18f)
     val saveCenter = save.first + Offset(save.second.width / 2, save.second.height / 2)
     val homeCenter = Offset(Scene.WIDTH / 2, 200f)
@@ -274,8 +263,7 @@ private const val LAUNCH_FROM = 6600
 private const val FINGER_OUT = 6500
 private const val PICKER_APPS = 5
 private const val HOME_APPS = 4
-private const val KEY_TEXT = 7f
-private const val KEY_CORNER = 3f
+private const val PAD_CORNER = 3f
 private const val STROKE_SCALE = 0.6f
 private const val BAR_HEIGHT = 5f
 private const val BAR_ALPHA = 0.3f

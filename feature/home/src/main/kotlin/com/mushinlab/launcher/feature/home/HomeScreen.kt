@@ -84,6 +84,8 @@ interface HomeGestureActions {
 
     fun onLongPress(position: Offset, row: HomeRow?)
 
+    fun onBackgroundHold()
+
     fun onSwipe(direction: SwipeDirection, fromShadeZone: Boolean)
 
     fun onBarDrag(dx: Float)
@@ -309,7 +311,7 @@ internal fun FavoritesList(
                 )
             }
             AnimatedVisibility(
-                visible = (editing.editing || state.rows.isEmpty()) && state.rows.size < capacity,
+                visible = editing.editing && state.rows.size < capacity,
                 enter = fadeIn(tween(Motion.TRANSITION_MS)),
                 exit = fadeOut(tween(Motion.TRANSITION_MS)),
             ) {

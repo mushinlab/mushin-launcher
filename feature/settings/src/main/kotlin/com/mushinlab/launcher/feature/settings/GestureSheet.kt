@@ -33,9 +33,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
@@ -157,12 +155,7 @@ private fun DrawPad(pad: PadState) {
     val colors = LocalMushinColors.current
     val stroke = LocalMushinStroke.current
     val strokeColor = stroke.color(colors)
-    val measurer = rememberTextMeasurer()
-    val style = MushinType.style(18.sp, colors.textPrimary)
-    val letters = remember(measurer, style) {
-        QWERTY.flatMap { it.first.toList() }.associateWith { measurer.measure(it.toString(), style) }
-    }
-    Box(Modifier.fillMaxWidth().height(PAD_ROW * QWERTY.size)) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = CARD_PADDING).height(PAD_ROW * QWERTY.size)) {
         Canvas(
             Modifier
                 .fillMaxWidth()
@@ -192,20 +185,7 @@ private fun DrawPad(pad: PadState) {
                 }
                 .testTag("gesture_pad"),
         ) {
-            val centers = qwertyCenters(size)
-            val keyWidth = size.width / QWERTY.first().first.length
-            val rowHeight = size.height / QWERTY.size
-            val gap = PAD_GAP.toPx()
-            letters.forEach { (char, layout) ->
-                val center = centers.getValue(char)
-                drawRoundRect(
-                    colors.keyBackground,
-                    topLeft = Offset(center.x - keyWidth / 2 + gap / 2, center.y - rowHeight / 2 + gap / 2),
-                    size = Size(keyWidth - gap, rowHeight - gap),
-                    cornerRadius = CornerRadius(CARD_RADIUS.toPx()),
-                )
-                drawText(layout, topLeft = center - Offset(layout.size.width / 2f, layout.size.height / 2f))
-            }
+            drawRoundRect(colors.keyBackground, cornerRadius = CornerRadius(CARD_RADIUS.toPx()))
             val width = stroke.width.toPx()
             drawVectors(pad.vectors, strokeColor, width)
         }
@@ -233,6 +213,5 @@ private fun SheetButton(
 }
 
 private val PAD_ROW = 66.dp
-private val PAD_GAP = 4.dp
 private const val VECTOR_TOLERANCE = 0.2f
 private const val DRAFT_SCALE = 0.3f

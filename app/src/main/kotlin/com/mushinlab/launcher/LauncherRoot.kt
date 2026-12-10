@@ -245,6 +245,10 @@ private fun homeActions(vm: LauncherViewModel, density: Density, pager: SpacePag
         navigator.overlay = Overlay.Popup(row?.key)
     }
 
+    override fun onBackgroundHold() {
+        if (!navigator.homeEditing) navigator.toggleHomeEditing()
+    }
+
     override fun onOpenSpaces(anchor: Offset) {
         navigator.overlay = Overlay.Popup(null)
     }

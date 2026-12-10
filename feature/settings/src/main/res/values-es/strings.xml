@@ -193,7 +193,7 @@
     <string name="memory_pick_title">Elige una app</string>
     <string name="memory_add">Añadir</string>
     <string name="memory_repeat">Repetir</string>
-    <string name="memory_sheet_hint">Dibuja cualquier figura de un solo trazo, sobre las letras o no.</string>
+    <string name="memory_sheet_hint">Dibuja cualquier figura de un solo trazo.</string>
     <string name="memory_sheet_short">Demasiado corto: dibuja una línea.</string>
     <string name="memory_sheet_result">Así se recordará el gesto. ¿Añadir, repetir o cancelar?</string>
     <string name="space_background_remove">Quitar fondo</string>

@@ -193,7 +193,7 @@
     <string name="memory_pick_title">Choisissez une appli</string>
     <string name="memory_add">Ajouter</string>
     <string name="memory_repeat">Recommencer</string>
-    <string name="memory_sheet_hint">Dessinez une forme d’un seul trait, sur les lettres ou non.</string>
+    <string name="memory_sheet_hint">Dessinez une forme d’un seul trait.</string>
     <string name="memory_sheet_short">Trop court : tracez une ligne.</string>
     <string name="memory_sheet_result">Voici comment le geste sera mémorisé. Ajouter, recommencer ou annuler ?</string>
     <string name="space_background_remove">Retirer l’arrière-plan</string>

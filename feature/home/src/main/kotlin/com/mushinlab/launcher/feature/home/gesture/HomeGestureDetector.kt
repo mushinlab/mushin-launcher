@@ -53,7 +53,7 @@ class HomeGestureDetector(
         tracker.addPointerInputChange(down)
         callbacks.onPressed(target.rowIndex, target == PressTarget.Clock)
         val outcome = try {
-            if (target == PressTarget.Background || target == PressTarget.Bar) {
+            if (target == PressTarget.Bar) {
                 awaitSlopOrUp(down.id, down.position, tracker)
             } else {
                 withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
@@ -93,7 +93,7 @@ class HomeGestureDetector(
         target: PressTarget,
         callbacks: HomeGestureCallbacks,
     ) {
-        callbacks.onLongPress(down.position, target.rowIndex)
+        callbacks.onLongPress(down.position, target.rowIndex, background = target == PressTarget.Background)
         consumeUntilUp(down.id)
     }
 

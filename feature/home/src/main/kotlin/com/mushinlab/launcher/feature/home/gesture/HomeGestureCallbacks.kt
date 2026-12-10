@@ -12,7 +12,7 @@ interface HomeGestureCallbacks {
 
     fun onRowTap(index: Int, position: Offset)
 
-    fun onLongPress(position: Offset, rowIndex: Int?)
+    fun onLongPress(position: Offset, rowIndex: Int?, background: Boolean)
 
     fun onSwipe(direction: SwipeDirection, fromShadeZone: Boolean)
 

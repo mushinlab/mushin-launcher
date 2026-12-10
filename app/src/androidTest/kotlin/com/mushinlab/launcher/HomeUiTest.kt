@@ -93,13 +93,15 @@ class HomeUiTest : LauncherUiTestBase() {
     }
 
     @Test
-    fun AC_49_3_holdingTheBackgroundOpensNothing() {
+    fun AC_90_2_holdingTheBackgroundStartsEditing() {
         val home = rule.onNodeWithTag("home").fetchSemanticsNode().boundsInRoot
         val barTop = rule.onNodeWithTag("home_bar").fetchSemanticsNode().boundsInRoot.top - home.top
         backgroundPoint().performTouchInput { longClick(Offset(centerX, barTop - 8.dp.toPx())) }
         rule.onNodeWithTag("popup").assertDoesNotExist()
         rule.onNodeWithTag("search").assertDoesNotExist()
         assertThat(rule.activity.launcher.navigator.overlay).isEqualTo(Overlay.None)
+        rule.runOnIdle { assertThat(rule.activity.launcher.navigator.homeEditing).isTrue() }
+        rule.onNodeWithTag("home_add").assertIsDisplayed()
     }
 
     @Test
@@ -810,12 +812,13 @@ class HomeUiTest : LauncherUiTestBase() {
     }
 
     @Test
-    fun emptySpaceInEditModeShowsOnlyTheAddRowThatOpensTheAppPicker() {
+    fun AC_90_1_emptySpaceShowsTheAddRowOnlyInEditModeAndItOpensTheAppPicker() {
         runBlocking { container.spaces.setItems(normalId, emptyList()) }
         rule.waitUntil(5_000) {
             runCatching { rule.onNodeWithTag("row_0").assertDoesNotExist() }.isSuccess
         }
         rule.onNodeWithTag("empty_env").assertDoesNotExist()
+        rule.onNodeWithTag("home_add").assertDoesNotExist()
         rule.onNodeWithTag("home_edit").performClick()
         val handle = rule.onNodeWithTag("list_handle").fetchSemanticsNode().boundsInRoot
         val add = rule.onNodeWithTag("home_add").assertIsDisplayed().fetchSemanticsNode().boundsInRoot

@@ -81,8 +81,10 @@ internal class MiniText(private val measurer: TextMeasurer, private val font: Mu
 
 private val UnitDensity = Density(1f, 1f)
 
+internal fun sceneFactor(size: Size): Float = min(size.width / Scene.WIDTH, size.height / Scene.HEIGHT)
+
 internal fun DrawScope.scene(colors: MushinColors, fade: Float, content: DrawScope.() -> Unit) {
-    val factor = min(size.width / Scene.WIDTH, size.height / Scene.HEIGHT)
+    val factor = sceneFactor(size)
     val left = (size.width - Scene.WIDTH * factor) / 2
     val top = (size.height - Scene.HEIGHT * factor) / 2
     translate(left, top) {

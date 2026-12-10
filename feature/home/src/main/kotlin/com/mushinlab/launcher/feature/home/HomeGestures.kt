@@ -127,9 +127,13 @@ internal class HomeGestureHandler(
         state.value.rows.getOrNull(index)?.let { actions.value.onRowTap(it, index, position) }
     }
 
-    override fun onLongPress(position: Offset, rowIndex: Int?) {
+    override fun onLongPress(position: Offset, rowIndex: Int?, background: Boolean) {
         view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        actions.value.onLongPress(position, rowIndex?.let { state.value.rows.getOrNull(it) })
+        if (background) {
+            actions.value.onBackgroundHold()
+        } else {
+            actions.value.onLongPress(position, rowIndex?.let { state.value.rows.getOrNull(it) })
+        }
     }
 
     override fun onSwipe(direction: SwipeDirection, fromShadeZone: Boolean) {

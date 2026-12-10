@@ -192,7 +192,7 @@
     <string name="memory_pick_title">App auswählen</string>
     <string name="memory_add">Hinzufügen</string>
     <string name="memory_repeat">Wiederholen</string>
-    <string name="memory_sheet_hint">Zeichne eine beliebige Form in einem Zug, über die Buchstaben oder daneben.</string>
+    <string name="memory_sheet_hint">Zeichne eine beliebige Form in einem Zug.</string>
     <string name="memory_sheet_short">Zu kurz: Zeichne eine Linie.</string>
     <string name="memory_sheet_result">So wird die Geste gespeichert. Hinzufügen, wiederholen oder abbrechen?</string>
     <string name="space_background_remove">Hintergrund entfernen</string>

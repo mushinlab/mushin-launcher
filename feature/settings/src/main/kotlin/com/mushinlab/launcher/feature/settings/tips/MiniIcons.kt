@@ -8,6 +8,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -35,8 +36,13 @@ internal fun DrawScope.icon(
     size: Float = ICON_SIZE,
 ) {
     if (alpha <= 0f) return
+    val factor = sceneFactor(this.size)
     translate(center.x - size / 2, center.y - size / 2) {
-        with(icons.painter(glyph)) { draw(Size(size, size), alpha.coerceAtMost(1f), ColorFilter.tint(color)) }
+        scale(1f / factor, pivot = Offset.Zero) {
+            with(icons.painter(glyph)) {
+                draw(Size(size * factor, size * factor), alpha.coerceAtMost(1f), ColorFilter.tint(color))
+            }
+        }
     }
 }
 
