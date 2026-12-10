@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.2 — 2026-12-10
+
+### Changed
+- The sheet for adding a gesture shows a blank drawing area with margins instead of a keyboard. The Teach the launcher tip draws it the same way.
+- The add folder / add app row shows only in edit mode, also in an empty space.
+- Holding an empty spot on the home screen turns on edit mode.
+
+### Fixed
+- Icons in the Tips animations are sharp instead of blurry.
+
 ## 1.0.1 — 2026-12-09
 
 ### Changed

@@ -16,8 +16,8 @@ android {
     namespace = "com.mushinlab.launcher"
     defaultConfig {
         applicationId = "com.mushinlab.launcher"
-        versionCode = 34
-        versionName = "1.0.1"
+        versionCode = 35
+        versionName = "1.0.2"
     }
     signingConfigs {
         if (uploadKeystore != null) {

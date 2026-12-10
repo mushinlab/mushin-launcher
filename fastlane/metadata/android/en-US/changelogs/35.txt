@@ -1,0 +1,4 @@
+- Holding an empty spot on the home screen turns on edit mode.
+- The add folder / add app row shows only in edit mode.
+- The sheet for adding a gesture has a blank drawing area with margins instead of a keyboard.
+- Icons in the Tips animations are sharp instead of blurry.
